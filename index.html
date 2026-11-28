@@ -723,8 +723,8 @@ function vueFormConcours(id) {
     <h3 style="margin-top:0">Quand et où</h3>
     <div class="grille">
       ${ch('k-titre', 'Titre (facultatif, sinon généré automatiquement)', c.titre, 'text', true)}
-      ${ch('k-debut', 'Date de début *', c.date_debut, 'date', false, `oninput="app.verifierConflits('${esc(id)}')"`)}
-      ${ch('k-fin', 'Date de fin (si plusieurs jours)', c.date_fin, 'date', false, `oninput="app.verifierConflits('${esc(id)}')"`)}
+      ${ch('k-debut', 'Date de début *', c.date_debut, 'date', false, `oninput="app.datesLiees('k-debut', 'k-fin'); app.verifierConflits('${esc(id)}')"`)}
+      ${ch('k-fin', 'Date de fin (si plusieurs jours)', c.date_fin, 'date', false, `min="${esc(c.date_debut || '')}" onfocus="app.ouvrirApres('k-debut', 'k-fin')" onclick="app.ouvrirApres('k-debut', 'k-fin')" oninput="app.verifierConflits('${esc(id)}')"`)}
       ${ch('k-commune', 'Commune *', c.commune)}
       ${ch('k-dep', 'Département', c.departement)}
       <div class="champ"><label>Région</label>${selectRegion('k-region', c.region)}</div>
@@ -743,8 +743,8 @@ function vueFormConcours(id) {
       `<label><input type="checkbox" name="k-champ" value="${x.id}" ${(c.championnats || []).includes(x.id) ? 'checked' : ''}> ${esc(x.nom)}</label>`).join('')}</div>
     <h3>Inscriptions</h3>
     <div class="grille">
-      ${ch('k-ouv', 'Ouverture des inscriptions', c.inscription_ouverture, 'date')}
-      ${ch('k-clo', 'Clôture des inscriptions', c.inscription_cloture, 'date')}
+      ${ch('k-ouv', 'Ouverture des inscriptions', c.inscription_ouverture, 'date', false, `oninput="app.datesLiees('k-ouv', 'k-clo')"`)}
+      ${ch('k-clo', 'Clôture des inscriptions', c.inscription_cloture, 'date', false, `min="${esc(c.inscription_ouverture || '')}" onfocus="app.ouvrirApres('k-ouv', 'k-clo')" onclick="app.ouvrirApres('k-ouv', 'k-clo')"`)}
       ${ch('k-places', 'Nombre de places', c.places, 'number', false, 'min="0"')}
       ${ch('k-lien', "Lien d'inscription ou d'infos", c.inscription_lien, 'url')}
       ${ch('k-contact', 'Contact', c.contact, 'text', true)}
@@ -1000,6 +1000,18 @@ window.app = {
       await chargerConcours();
       message('ok', statut === 'confirme' ? 'Concours validé : il est maintenant sur le calendrier public.' : 'Concours annulé.');
     });
+  },
+  // la date de fin ne peut pas etre avant la date de debut
+  datesLiees(idDebut, idFin) {
+    const d = document.getElementById(idDebut), f = document.getElementById(idFin);
+    if (!d || !f) return;
+    f.min = d.value || '';
+    if (d.value && f.value && f.value < d.value) f.value = d.value;
+  },
+  // si la date de fin est vide, le calendrier s'ouvre sur la date de debut
+  ouvrirApres(idDebut, idFin) {
+    const d = document.getElementById(idDebut), f = document.getElementById(idFin);
+    if (d && f && d.value && !f.value) f.value = d.value;
   },
   verifierConflits(id) {
     const el = document.getElementById('conflits');
