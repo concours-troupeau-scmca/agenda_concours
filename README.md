@@ -36,7 +36,9 @@ La sécurité est gérée dans la base elle-même : un compte non validé ne peu
 3. Après réception de la validation par mail, l'organisateur passe le concours en **Validé SCMCA** : il apparaît sur le calendrier public.
 4. En cas d'annulation, statut **Annulé** : le concours reste visible, barré.
 
-L'adresse qui reçoit les demandes se règle dans Administration, onglet **Paramètres**.
+Dans Administration, onglet **Paramètres** :
+- **Responsable de la SCMCA** : reçoit les demandes et y répond ;
+- **Copie cachée de suivi** : l'adresse de maintenance (scmca.concours.troupeau@gmail.com) reçoit une copie invisible de chaque demande, pour vérifier que tout fonctionne.
 
 ---
 
@@ -49,6 +51,7 @@ L'adresse qui reçoit les demandes se règle dans Administration, onglet **Param
 | `schema.sql` | Création complète de la base (tables, sécurité, listes de départ, couleurs) |
 | `notifications.sql` | Notification des admins quand un nouveau compte attend une validation |
 | `maj-demandes-scmca.sql` | Demandes de concours à la SCMCA, paramètres, concours provisoires cachés du public |
+| `maj-copie-suivi.sql` | Destinataire des demandes (responsable SCMCA) et copie cachée de suivi vers l'adresse de maintenance |
 | `maj-couleurs.sql` | Ancienne mise à jour (couleurs des familles). Inutile pour une installation neuve, déjà incluse dans `schema.sql` |
 | `README.md` | Ce guide |
 
@@ -174,6 +177,7 @@ Dans Supabase, **Authentication**, **Emails**, onglet **Templates**. Après chaq
    ```
 3. Nouvelle requête : coller tout `notifications.sql`, puis **Run**.
 4. Nouvelle requête : coller tout `maj-demandes-scmca.sql`, puis **Run** (envoi des demandes à la SCMCA).
+   Puis, de même, `maj-copie-suivi.sql` (destinataire SCMCA et copie de suivi).
 5. Dans le site, Administration, onglet **Paramètres** : renseigner l'adresse mail de la SCMCA.
 
 ### 5.7 Premier admin

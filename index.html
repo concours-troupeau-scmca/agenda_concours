@@ -825,11 +825,14 @@ function vueAdmin() {
           .map(([k, v]) => `<option value="${k}" ${c.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
       </tr>`).join('')}</table></div>`;
   } else if (o === 'parametres') {
-    const email = (etat.parametres || []).find(x => x.cle === 'email_scmca')?.valeur || '';
+    const param = cle => (etat.parametres || []).find(x => x.cle === cle)?.valeur || '';
     corps = `<div class="carte" style="max-width:560px">
       <h3 style="margin-top:0">Demandes de concours</h3>
-      <div class="champ"><label>Adresse mail de la SCMCA qui reçoit les demandes</label>
-        <input id="p-email-scmca" type="email" value="${esc(email)}"></div>
+      <div class="champ"><label>Responsable de la SCMCA qui reçoit les demandes</label>
+        <input id="p-email-scmca" type="email" value="${esc(param('email_scmca'))}"></div>
+      <div class="champ" style="margin-top:10px"><label>Copie cachée de suivi (maintenance du site)</label>
+        <input id="p-email-copie" type="email" value="${esc(param('email_copie'))}">
+        <span class="sous">Reçoit une copie invisible de chaque demande envoyée, pour vérifier que tout fonctionne. Laisser vide pour désactiver.</span></div>
       <div class="actions"><button onclick="app.enregistrerParametres()">Enregistrer</button></div>
     </div>`;
   } else {
@@ -1018,13 +1021,15 @@ window.app = {
     if (el) el.innerHTML = htmlConflits(valeur('k-debut'), valeur('k-fin'), id);
   },
   enregistrerParametres: () => action(async () => {
-    const email = valeur('p-email-scmca');
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Adresse mail invalide.');
-    const { error } = await sb.from('parametres').upsert({ cle: 'email_scmca', valeur: email });
+    const email = valeur('p-email-scmca'), copie = valeur('p-email-copie');
+    const ok = e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
+    if (!ok(email)) throw new Error('Adresse du responsable SCMCA invalide.');
+    if (copie && !ok(copie)) throw new Error('Adresse de copie invalide.');
+    const { error } = await sb.from('parametres').upsert([{ cle: 'email_scmca', valeur: email }, { cle: 'email_copie', valeur: copie || null }]);
     if (error) throw error;
     const { data } = await sb.from('parametres').select('*');
     etat.parametres = data;
-    message('ok', 'Adresse de la SCMCA enregistrée.');
+    message('ok', 'Paramètres enregistrés.');
   }),
 
   ongletAdmin: (o) => action(async () => {
