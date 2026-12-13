@@ -228,7 +228,7 @@ const STATUTS = { provisoire: 'Provisoire (demande en cours)', confirme: 'Valid�
 const etat = {
   session: null, profil: null,
   familles: [], niveaux: [], championnats: [], juges: [], concours: [],
-  filtres: { famille: '', niveau: '', region: '', texte: '', passes: false },
+  filtres: { famille: '', niveau: '', texte: '', passes: false },
   moisAffiche: debutMois(new Date()),
   ongletAdmin: 'comptes', tousConcours: false, message: null,
 };
@@ -383,7 +383,6 @@ function concoursFiltres() {
     if (!f.passes && (c.date_fin || c.date_debut) < t) return false;
     if (f.niveau && !(c.niveaux || []).includes(Number(f.niveau))) return false;
     if (f.famille && !(c.niveaux || []).some(id => niveau(id)?.famille_id === Number(f.famille))) return false;
-    if (f.region && c.region !== f.region) return false;
     if (f.texte) {
       const s = (titreConcours(c) + ' ' + c.commune + ' ' + (c.departement || '') + ' ' + (c.organisateur?.nom_club || '')).toLowerCase();
       if (!s.includes(f.texte.toLowerCase())) return false;
@@ -425,12 +424,10 @@ function vueCalendrier(modeMois = false) {
   const optF = etat.familles.filter(x => x.actif).map(x => `<option value="${x.id}" ${String(x.id) === f.famille ? 'selected' : ''}>${esc(x.nom)}</option>`).join('');
   const nivDispo = etat.niveaux.filter(n => n.actif && (!f.famille || n.famille_id === Number(f.famille)));
   const optN = nivDispo.map(n => `<option value="${n.id}" ${String(n.id) === f.niveau ? 'selected' : ''}>${esc(nomNiveau(n.id))}</option>`).join('');
-  const optR = REGIONS.map(r => `<option ${r === f.region ? 'selected' : ''}>${esc(r)}</option>`).join('');
   let html = (modeMois ? '' : blocAVenir()) + `<div class="section-titre" id="calendrier-complet"><h2>${modeMois ? 'Calendrier mensuel' : 'Calendrier des concours'}</h2></div>
   <div class="carte filtres">
     <label>Famille<select onchange="app.filtre('famille', this.value)"><option value="">Toutes</option>${optF}</select></label>
     <label>Épreuve<select onchange="app.filtre('niveau', this.value)"><option value="">Toutes</option>${optN}</select></label>
-    <label>Région<select onchange="app.filtre('region', this.value)"><option value="">Toutes</option>${optR}</select></label>
     <label>Recherche<input type="search" placeholder="Commune, club..." value="${esc(f.texte)}" onchange="app.filtre('texte', this.value)"></label>
     <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" style="width:auto" ${f.passes ? 'checked' : ''} onchange="app.filtre('passes', this.checked)"> Concours passés</label>
     <div style="margin-left:auto;display:flex;gap:6px">
