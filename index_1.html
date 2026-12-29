@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda des concours Troupeau - Société Canine Midi Côte d'Azur</title>
+<meta name="description" content="Calendrier commun des concours de chiens de troupeau de la Société Canine Midi Côte d'Azur.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<style>
+  :root {
+    --vert: #2f3a35; --vert-clair: #eceae4; --sable: #f8f7f4; --texte: #1f2421;
+    --gris: #6a6f6b; --bord: #e2ded5; --rouge: #9e3b2c; --orange: #a8651a; --bleu: #3d5a73;
+    --bronze: #9c6f35; --bronze-clair: #f4ebdd;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--sable); color: var(--texte); line-height: 1.5; }
+  header { background: #fff; border-bottom: 1px solid var(--bord); padding: 8px 16px;
+           position: sticky; top: 0; z-index: 5; }
+  header .ligne { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap;
+                  align-items: center; gap: 8px 16px; justify-content: space-between; }
+  .marque { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+  .marque img { width: 48px; height: 48px; }
+  .marque .t1 { font-family: var(--serif); font-size: 1.15rem; font-weight: 700; line-height: 1.2; }
+  .marque .t2 { font-size: .72rem; color: var(--bronze); letter-spacing: .08em; text-transform: uppercase; }
+  nav { display: flex; flex-wrap: wrap; gap: 4px; }
+  nav a, nav button { color: var(--texte); text-decoration: none; padding: 7px 11px; border-radius: 6px;
+                      background: transparent; border: 0; font: inherit; font-size: .95rem; cursor: pointer; }
+  nav a:hover, nav button:hover { background: var(--vert-clair); }
+  nav a.actif { background: var(--vert); color: #fff; }
+  .compte { background: var(--bronze-clair); border-bottom: 1px solid #e6d6bc; }
+  .compte .dedans { max-width: 1100px; margin: 0 auto; padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: .95rem; }
+  .compte .qui strong { font-family: var(--serif); font-size: 1.1rem; color: var(--vert); }
+  .compte a { margin-left: auto; color: var(--bronze); font-weight: 600; }
+  .pastille { font-size: .75rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: #fff; color: var(--vert); border: 1px solid #e6d6bc; }
+  .pastille.admin { background: var(--vert); color: #fff; border-color: var(--vert); }
+  .pastille.attente { background: #e3ecf5; color: var(--bleu); border-color: #c9d8e8; }
+  .pastille.refuse { background: #f6dedb; color: var(--rouge); border-color: #ecc4be; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  h2 { margin: 8px 0 12px; font-size: 1.45rem; font-family: var(--serif); }
+  /* accueil */
+  .hero { position: relative; color: #fff; background: #2f3a35 url(img/accueil-grand.jpg) center 60% / cover; }
+  .hero::before { content: ""; position: absolute; inset: 0;
+                  background: linear-gradient(90deg, rgba(18,22,20,.78) 0%, rgba(18,22,20,.45) 55%, rgba(18,22,20,.1) 100%); }
+  .hero .dedans { position: relative; max-width: 1100px; margin: 0 auto; padding: 64px 16px;
+                  display: flex; align-items: center; gap: 28px; min-height: 420px; }
+  .hero img { width: 150px; height: 150px; flex-shrink: 0; filter: drop-shadow(0 6px 18px rgba(0,0,0,.45)); }
+  .hero .surtitre { font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: #e9d3b0; }
+  .hero h2 { font-size: 2.4rem; line-height: 1.15; margin: 6px 0 12px; color: #fff; }
+  .hero p { max-width: 560px; font-size: 1.05rem; margin: 0 0 20px; color: #f1efe9; }
+  .hero .actions button { padding: 10px 18px; }
+  .hero button.clair { background: #fff; color: var(--vert); border-color: #fff; }
+  .hero button.contour { background: transparent; color: #fff; border-color: rgba(255,255,255,.8); }
+  .a-venir { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 8px; }
+  .a-venir .carte { cursor: pointer; border-top: 3px solid var(--bronze); margin: 0; transition: box-shadow .15s; }
+  .a-venir .carte:hover { box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+  .a-venir .quand { font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--bronze); font-weight: 600; }
+  .a-venir .titre { font-family: var(--serif); font-weight: 700; font-size: 1.05rem; margin: 4px 0; }
+  .section-titre { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 26px; }
+  .section-titre h2 { margin-bottom: 10px; }
+  .section-titre::after { content: none; }
+  h3 { margin: 18px 0 8px; font-size: 1.05rem; }
+  .carte { background: #fff; border: 1px solid var(--bord); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .filtres { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+  .filtres label { font-size: .85rem; color: var(--gris); display: flex; flex-direction: column; gap: 2px; }
+  label { font-size: .9rem; }
+  input, select, textarea { font: inherit; padding: 7px 9px; border: 1px solid var(--bord);
+                            border-radius: 6px; background: #fff; width: 100%; }
+  textarea { min-height: 70px; }
+  .filtres input, .filtres select { width: auto; min-width: 140px; }
+  .filtres input[type=checkbox] { min-width: 0; }
+  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 14px; }
+  .champ { display: flex; flex-direction: column; gap: 3px; }
+  .champ.large { grid-column: 1 / -1; }
+  button, .bouton { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--vert);
+                    background: var(--vert); color: #fff; cursor: pointer; text-decoration: none; display: inline-block; }
+  button.secondaire { background: #fff; color: var(--vert); }
+  button.danger { background: #fff; color: var(--rouge); border-color: var(--rouge); }
+  button.valider { background: #2f7a3f; border-color: #2f7a3f; color: #fff; }
+  button.petit { padding: 4px 9px; font-size: .85rem; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .mois-titre { margin: 18px 0 8px; font-weight: 700; color: var(--vert); text-transform: capitalize; }
+  .concours { display: flex; gap: 12px; cursor: pointer; }
+  .concours:hover { border-color: var(--vert); }
+  .date-bloc { min-width: 62px; text-align: center; background: var(--vert-clair); border-radius: 8px; padding: 6px; }
+  .date-bloc .j { font-size: 1.4rem; font-weight: 700; color: var(--vert); line-height: 1.1; }
+  .date-bloc .m { font-size: .8rem; text-transform: uppercase; color: var(--gris); }
+  .concours .info { flex: 1; min-width: 0; }
+  .concours .titre { font-weight: 700; }
+  .sous { color: var(--gris); font-size: .9rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .tag { font-size: .78rem; padding: 2px 8px; border-radius: 999px; background: var(--vert-clair); color: var(--vert); }
+  .badge { font-size: .78rem; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+  .b-ouvert { background: #dff1e1; color: #1f6b2c; }
+  .b-bientot { background: #fdf0dc; color: var(--orange); }
+  .b-clos { background: #eee; color: var(--gris); }
+  .b-annule { background: #f6dedb; color: var(--rouge); }
+  .b-provisoire { background: #e3ecf5; color: var(--bleu); }
+  .suivi { margin-top: 8px; font-size: .88rem; padding: 6px 10px; border-radius: 6px; background: #fdf0dc; color: #7a4a10; }
+  .suivi.ok { background: #dff1e1; color: #1f6b2c; }
+  .suivi.refus { background: #f6dedb; color: var(--rouge); }
+  .decision dl { margin: 12px 0; }
+  .decision .gros { font-size: 1.05rem; padding: 12px 22px; }
+  .decision textarea { min-height: 90px; }
+  .conflits { margin-top: 10px; }
+  .conflits ul { margin: 6px 0 0; padding-left: 18px; }
+  .b-champ { background: #f3e6f7; color: #6b2c84; }
+  .vide { color: var(--gris); font-style: italic; padding: 20px 0; }
+  .msg { padding: 10px 12px; border-radius: 8px; margin: 10px 0; }
+  .msg.ok { background: #dff1e1; color: #1f6b2c; }
+  .msg.err { background: #f6dedb; color: var(--rouge); }
+  .msg.info { background: #e3ecf5; color: var(--bleu); }
+  .cases { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .cases label { display: flex; gap: 5px; align-items: center; font-size: .9rem; }
+  .cases input { width: auto; }
+  fieldset { border: 1px solid var(--bord); border-radius: 8px; padding: 8px 12px; margin: 0 0 8px; }
+  legend { font-weight: 600; font-size: .9rem; color: var(--vert); padding: 0 4px; }
+  .onglets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .onglets button { background: #fff; color: var(--vert); }
+  .onglets button.actif { background: var(--vert); color: #fff; }
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--bord); font-size: .9rem; vertical-align: middle; }
+  th { background: var(--vert-clair); }
+  td input, td select { padding: 4px 6px; }
+  .tableau { overflow-x: auto; }
+  /* calendrier mensuel */
+  .cal-nav { display: flex; align-items: center; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
+  .cal-nav .t { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; text-transform: capitalize; min-width: 190px; text-align: center; }
+  main.large { max-width: 1400px; }
+  .mg { border: 1px solid var(--bord); border-radius: 10px; overflow: hidden; background: #fff; }
+  .mg-entete { display: grid; grid-template-columns: repeat(7, 1fr); background: var(--vert); color: #fff; }
+  .mg-entete div { padding: 8px; font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; text-align: center; }
+  .mg-semaine { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 26px repeat(var(--n), 24px) 1fr;
+                min-height: 130px; border-top: 1px solid var(--bord); position: relative; row-gap: 3px; padding-bottom: 6px; }
+  .mg-jour { grid-row: 1 / -1; border-left: 1px solid var(--bord); padding: 4px 6px; background: #fff; }
+  .mg-jour:first-child { border-left: 0; }
+  .mg-jour.hors { background: #f6f4ef; }
+  .mg-jour.hors .n { color: #b3afa6; }
+  .mg-jour.we { background: #fbfaf7; }
+  .mg-jour.auj { box-shadow: inset 0 0 0 2px var(--bronze); }
+  .mg-jour .n { font-size: .85rem; font-weight: 600; color: var(--gris); }
+  .mg-jour.auj .n { color: var(--bronze); }
+  .barre { z-index: 1; margin: 0 4px; border-radius: 5px; color: #fff; font-size: .78rem; line-height: 24px; height: 24px;
+           padding: 0 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+           box-shadow: 0 1px 2px rgba(0,0,0,.15); align-self: start; }
+  .barre:hover { filter: brightness(1.1); }
+  .barre.suite-g { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: 0; }
+  .barre.suite-d { border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: 0; }
+  .barre.provisoire, .leg-ech.provisoire { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.38) 0 5px, transparent 5px 10px); }
+  .barre.annule, .leg-ech.annule { opacity: .5; text-decoration: line-through; }
+  .barre .q { display: inline-block; background: #fff; color: #6b2c84; border-radius: 3px; font-size: .68rem; font-weight: 700;
+              line-height: 15px; padding: 0 4px; margin-right: 5px; vertical-align: 1px; }
+  .barre .autres { display: inline-flex; gap: 2px; margin-left: 5px; vertical-align: 0; }
+  .barre .autres i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid #fff; display: inline-block; }
+  .mg-entete .court { display: none; }
+  .legende { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0 4px; font-size: .85rem; align-items: center; }
+  .legende .groupe { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+  .legende .titre-leg { font-weight: 600; color: var(--gris); margin-right: 2px; }
+  .leg-ech { display: inline-block; width: 26px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; background-color: #7b827d; }
+  /* fenetre detail */
+  #fenetre { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: flex-start;
+             justify-content: center; padding: 30px 12px; overflow-y: auto; z-index: 10; }
+  #fenetre.visible { display: flex; }
+  #fenetre .contenu { background: #fff; border-radius: 12px; max-width: 640px; width: 100%; padding: 18px; position: relative; }
+  #fenetre .fermer { position: absolute; top: 10px; right: 10px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 10px 0; }
+  dt { color: var(--gris); font-size: .9rem; }
+  dd { margin: 0; }
+  footer { display: flex; align-items: center; justify-content: center; gap: 12px; text-align: left;
+           color: var(--gris); font-size: .82rem; padding: 26px 16px; margin-top: 30px;
+           border-top: 1px solid var(--bord); background: #fff; }
+  footer strong { color: var(--texte); font-family: var(--serif); }
+  @media (max-width: 640px) {
+    .filtres label { flex: 1 1 100%; }
+    .filtres input, .filtres select { width: 100%; }
+    .mg-entete div { padding: 6px 2px; font-size: .68rem; letter-spacing: 0; }
+    .mg-entete .long { display: none; }
+    .mg-entete .court { display: inline; }
+    .mg-semaine { grid-template-rows: 22px repeat(var(--n), 20px) 1fr; min-height: 90px; }
+    .mg-jour { padding: 2px 3px; }
+    .barre { font-size: .62rem; line-height: 20px; height: 20px; padding: 0 3px; margin: 0 1px; }
+    .barre .q, .barre .autres { display: none; }
+    dl { grid-template-columns: 1fr; }
+    .marque img { width: 38px; height: 38px; }
+    .marque .t1 { font-size: 1rem; }
+    header { position: static; }
+    .hero { background-image: url(img/accueil-petit.jpg); }
+    .hero .dedans { flex-direction: column; align-items: flex-start; gap: 14px; padding: 36px 16px; min-height: 0; }
+    .hero img { width: 84px; height: 84px; }
+    .hero h2 { font-size: 1.7rem; }
+    .hero p { font-size: .98rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="ligne">
+    <a class="marque" href="#calendrier">
+      <img src="img/logo-96.png" alt="Logo de la Société Canine Midi Côte d'Azur">
+      <div><div class="t1">Agenda des concours Troupeau</div><div class="t2">Société Canine Midi Côte d'Azur</div></div>
+    </a>
+    <nav id="menu"></nav>
+  </div>
+</header>
+<div id="compte"></div>
+<div id="bandeau"></div>
+<main id="vue"><p class="vide">Chargement...</p></main>
+<div id="fenetre" onclick="if (event.target === this) app.fermer()"><div class="contenu" id="fenetre-contenu"></div></div>
+<footer>
+  <img src="img/logo-96.png" alt="" width="44" height="44">
+  <div><strong>Société Canine Midi Côte d'Azur</strong><br>
+  Agenda commun des concours de chiens de troupeau. Les informations sont saisies par les organisateurs.<br>
+  <a href="#mentions" style="color:inherit">Mentions légales et données personnelles</a></div>
+</footer>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+// ===================== A REMPLACER =====================
+const SUPABASE_URL = 'https://ctqhkmuaezkgtdmqdfyf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_PgeQtylbGdtv5jJRtoelrA_Du3sTF3d';
+// =======================================================
+
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const REGIONS = ['Auvergne-Rhône-Alpes', 'Bourgogne-Franche-Comté', 'Bretagne', 'Centre-Val de Loire',
+  'Corse', 'Grand Est', 'Hauts-de-France', 'Île-de-France', 'Normandie', 'Nouvelle-Aquitaine',
+  'Occitanie', 'Pays de la Loire', "Provence-Alpes-Côte d'Azur", 'Hors France'];
+const STATUTS = { provisoire: 'Provisoire (demande en cours)', confirme: 'Validé SCMCA', annule: 'Annulé', refuse: 'Refusé par la SCMCA' };
+
+const etat = {
+  session: null, profil: null,
+  familles: [], niveaux: [], championnats: [], juges: [], concours: [],
+  filtres: { famille: '', niveau: '', texte: '', passes: false },
+  moisAffiche: debutMois(new Date()),
+  ongletAdmin: 'comptes', tousConcours: false, message: null,
+};
+
+// ---------- utilitaires ----------
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function aujourdhui() { return new Date().toLocaleDateString('sv-SE'); }
+function debutMois(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
+function versDate(s) { return new Date(s + 'T00:00:00'); }
+function isoLocal(d) { return d.toLocaleDateString('sv-SE'); }
+function fmt(s, opts = { day: 'numeric', month: 'long', year: 'numeric' }) {
+  return s ? versDate(s).toLocaleDateString('fr-FR', opts) : '';
+}
+function fmtPeriode(c) {
+  if (!c.date_fin || c.date_fin === c.date_debut) return fmt(c.date_debut, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return 'du ' + fmt(c.date_debut, { day: 'numeric', month: 'long' }) + ' au ' + fmt(c.date_fin);
+}
+const COULEURS_DEFAUT = ['#3f7d4e', '#b5473a', '#2f6690', '#7a4d9c', '#a8732f', '#6b7280', '#2a8a8a', '#8a5a44'];
+function couleurFamille(f) {
+  if (!f) return '#7b827d';
+  if (f.couleur) return f.couleur;
+  const i = etat.familles.findIndex(x => x.id === f.id);
+  return COULEURS_DEFAUT[(i < 0 ? 0 : i) % COULEURS_DEFAUT.length];
+}
+function famillesConcours(c) {
+  const ids = [...new Set((c.niveaux || []).map(id => niveau(id)?.famille_id).filter(Boolean))];
+  return ids.map(famille).filter(Boolean).sort((a, b) => a.ordre - b.ordre);
+}
+function niveau(id) { return etat.niveaux.find(n => n.id === id); }
+function famille(id) { return etat.familles.find(f => f.id === id); }
+function nomNiveau(id) {
+  const n = niveau(id); if (!n) return null;
+  const f = famille(n.famille_id);
+  return (f ? f.nom + ' - ' : '') + n.nom;
+}
+function nomsJuges(c) {
+  const l = (c.juges || []).map(id => etat.juges.find(j => j.id === id)?.nom).filter(Boolean);
+  if (c.juge_autre) l.push(c.juge_autre);
+  return l.join(', ');
+}
+function nomsChamp(c) {
+  return (c.championnats || []).map(id => etat.championnats.find(x => x.id === id)?.nom).filter(Boolean);
+}
+function titreConcours(c) {
+  if (c.titre) return c.titre;
+  const fams = [...new Set((c.niveaux || []).map(id => famille(niveau(id)?.famille_id)?.nom).filter(Boolean))];
+  return (fams.length ? 'Concours ' + fams.join(' / ') : 'Concours') + ' - ' + c.commune;
+}
+function badgeInscription(c) {
+  if (c.statut === 'annule') return '<span class="badge b-annule">Annulé</span>';
+  if (c.statut === 'refuse') return '<span class="badge b-annule">Refusé par la SCMCA</span>';
+  const t = aujourdhui();
+  if (c.date_debut < t) return '';
+  if (c.inscription_ouverture && t < c.inscription_ouverture)
+    return `<span class="badge b-bientot">Inscriptions le ${fmt(c.inscription_ouverture, { day: 'numeric', month: 'short' })}</span>`;
+  if (c.inscription_cloture && t > c.inscription_cloture) return '<span class="badge b-clos">Inscriptions closes</span>';
+  if (c.inscription_ouverture || c.inscription_cloture) return '<span class="badge b-ouvert">Inscriptions ouvertes</span>';
+  return '';
+}
+function badgesConcours(c) {
+  let h = badgeInscription(c);
+  if (c.statut === 'provisoire') h += '<span class="badge b-provisoire">Provisoire</span>';
+  if ((c.championnats || []).length) h += '<span class="badge b-champ">Qualificatif</span>';
+  return h;
+}
+function valeur(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+function ouNull(v) { return v === '' ? null : v; }
+function cochees(nom) { return [...document.querySelectorAll(`input[name="${nom}"]:checked`)].map(i => Number(i.value)); }
+function message(type, texte) { etat.message = { type, texte }; }
+function blocMessage() {
+  const m = etat.message;
+  if (!m) return '';
+  const h = location.hash || '#calendrier';
+  if (!m.page) m.page = h;            // le message reste sur la page ou il s'affiche
+  if (m.page !== h) return '';
+  return `<div class="msg ${m.type}">${esc(m.texte)}</div>`;
+}
+function traduireErreur(e) {
+  const t = e?.message || String(e);
+  if (/Invalid login credentials/i.test(t)) return 'Email ou mot de passe incorrect.';
+  if (/Email not confirmed/i.test(t)) return "Ton email n'est pas encore confirmé : clique sur le lien recu par mail.";
+  if (/already registered/i.test(t)) return 'Un compte existe déjà avec cet email.';
+  if (/Password should be/i.test(t)) return 'Le mot de passe doit faire au moins 6 caractères.';
+  if (/row-level security/i.test(t)) return "Action refusée : ton compte n'a pas les droits (compte pas encore validé ?).";
+  if (/rate limit/i.test(t)) return 'Trop de demandes, réessaie dans quelques minutes.';
+  return t;
+}
+const estConnecte = () => !!etat.session;
+const estValide = () => etat.profil?.statut === 'valide';
+const estAdmin = () => estValide() && etat.profil?.role === 'admin';
+
+// ---------- donnees ----------
+async function chargerReferences() {
+  const [f, n, c, j] = await Promise.all([
+    sb.from('familles').select('*').order('ordre'),
+    sb.from('niveaux').select('*').order('ordre'),
+    sb.from('championnats').select('*').order('ordre'),
+    sb.from('juges').select('*').order('nom'),
+  ]);
+  for (const r of [f, n, c, j]) if (r.error) throw r.error;
+  etat.familles = f.data; etat.niveaux = n.data; etat.championnats = c.data; etat.juges = j.data;
+}
+const COLONNES_CONCOURS = 'id, organisateur_id, titre, date_debut, date_fin, commune, departement, region, adresse, '
+  + 'niveaux, juges, juge_autre, championnats, inscription_ouverture, inscription_cloture, inscription_lien, contact, '
+  + 'places, statut, remarques, created_at, updated_at, demande_envoyee_le, decision_le, decision_raison';
+async function chargerConcours() {
+  const { data, error } = await sb.from('concours')
+    .select(COLONNES_CONCOURS + ', organisateur:organisateurs(nom_club, responsable, email, telephone, site_web)')
+    .order('date_debut');
+  if (error) throw error;
+  etat.concours = data;
+}
+async function chargerProfil() {
+  if (!etat.session) { etat.profil = null; return; }
+  const { data, error } = await sb.from('organisateurs').select('*').eq('id', etat.session.user.id).maybeSingle();
+  if (error) throw error;
+  etat.profil = data;
+}
+
+// ---------- menu ----------
+function menu() {
+  const h = location.hash || '#calendrier';
+  const lien = (href, txt) => `<a href="${href}" class="${h.startsWith(href) ? 'actif' : ''}">${txt}</a>`;
+  let html = lien('#calendrier', 'Calendrier') + lien('#mois', 'Vue mensuelle');
+  if (estConnecte()) {
+    html += lien('#fiche', 'Ma fiche');
+    if (estValide()) html += lien('#mes-concours', 'Mes concours');
+    if (estAdmin()) html += lien('#admin', 'Administration');
+    html += '<button onclick="app.deconnexion()">Déconnexion</button>';
+  } else {
+    html += lien('#connexion', 'Espace organisateur');
+  }
+  document.getElementById('menu').innerHTML = html;
+  // encart "connecte en tant que"
+  const p = etat.profil;
+  let compte = '';
+  if (estConnecte() && p) {
+    const role = p.role === 'admin' && p.statut === 'valide' ? '<span class="pastille admin">Admin</span>' : '<span class="pastille">Organisateur</span>';
+    const statut = p.statut === 'en_attente' ? '<span class="pastille attente">Compte en attente de validation</span>'
+      : p.statut === 'refuse' ? '<span class="pastille refuse">Compte refusé</span>' : '';
+    compte = `<div class="compte"><div class="dedans">
+      <span class="qui">Connecté en tant que <strong>${esc(p.nom_club || '(nom du club à renseigner)')}</strong></span>
+      ${role}${statut}
+      <a href="#fiche">Ma fiche</a></div></div>`;
+  }
+  const el = document.getElementById('compte');
+  if (el.innerHTML !== compte) el.innerHTML = compte;
+}
+
+// ---------- vue : calendrier public ----------
+function concoursFiltres() {
+  const f = etat.filtres, t = aujourdhui();
+  return etat.concours.filter(c => {
+    if (c.statut === 'refuse') return false;
+    if (!f.passes && (c.date_fin || c.date_debut) < t) return false;
+    if (f.niveau && !(c.niveaux || []).includes(Number(f.niveau))) return false;
+    if (f.famille && !(c.niveaux || []).some(id => niveau(id)?.famille_id === Number(f.famille))) return false;
+    if (f.texte) {
+      const s = (titreConcours(c) + ' ' + c.commune + ' ' + (c.departement || '') + ' ' + (c.organisateur?.nom_club || '')).toLowerCase();
+      if (!s.includes(f.texte.toLowerCase())) return false;
+    }
+    return true;
+  });
+}
+function bandeauAccueil() {
+  const bouton2 = estValide()
+    ? `<button class="contour" onclick="location.hash='#mes-concours'">Mes concours</button>`
+    : estConnecte() ? `<button class="contour" onclick="location.hash='#fiche'">Ma fiche</button>`
+    : `<button class="contour" onclick="location.hash='#connexion'">Espace organisateur</button>`;
+  return `<section class="hero"><div class="dedans">
+    <img src="img/logo-256.png" alt="Médaille de la Société Canine Midi Côte d'Azur">
+    <div>
+      <div class="surtitre">Société Canine Midi Côte d'Azur</div>
+      <h2>Agenda des concours Troupeau</h2>
+      <p>Tous les concours de chiens de troupeau au même endroit : inter-races, spécial Border, FSDS, FCI et tests. Les concours affichés ont été validés par la Société Canine Midi Côte d'Azur.</p>
+      <div class="actions">
+        <button class="clair" onclick="document.getElementById('calendrier-complet').scrollIntoView({behavior:'smooth'})">Voir le calendrier</button>
+        ${bouton2}
+      </div>
+    </div></div></section>`;
+}
+function blocAVenir() {
+  const t = aujourdhui();
+  const prochains = etat.concours.filter(c => c.statut !== 'annule' && c.statut !== 'refuse' && (c.date_fin || c.date_debut) >= t).slice(0, 3);
+  if (!prochains.length) return '';
+  return `<div class="section-titre"><h2>Prochains concours</h2></div>
+    <div class="a-venir">${prochains.map(c => `<div class="carte" onclick="app.detail(${c.id})">
+      <div class="quand">${esc(fmtPeriode(c))}</div>
+      <div class="titre">${esc(titreConcours(c))}</div>
+      <div class="sous">${esc(c.commune)}${c.departement ? ' (' + esc(c.departement) + ')' : ''}${c.organisateur?.nom_club ? ' - ' + esc(c.organisateur.nom_club) : ''}</div>
+      <div class="tags">${badgesConcours(c)}</div>
+    </div>`).join('')}</div>`;
+}
+function vueCalendrier(modeMois = false) {
+  const f = etat.filtres;
+  const optF = etat.familles.filter(x => x.actif).map(x => `<option value="${x.id}" ${String(x.id) === f.famille ? 'selected' : ''}>${esc(x.nom)}</option>`).join('');
+  const nivDispo = etat.niveaux.filter(n => n.actif && (!f.famille || n.famille_id === Number(f.famille)));
+  const optN = nivDispo.map(n => `<option value="${n.id}" ${String(n.id) === f.niveau ? 'selected' : ''}>${esc(nomNiveau(n.id))}</option>`).join('');
+  let html = (modeMois ? '' : blocAVenir()) + `<div class="section-titre" id="calendrier-complet"><h2>${modeMois ? 'Calendrier mensuel' : 'Calendrier des concours'}</h2></div>
+  <div class="carte filtres">
+    <label>Famille<select onchange="app.filtre('famille', this.value)"><option value="">Toutes</option>${optF}</select></label>
+    <label>Épreuve<select onchange="app.filtre('niveau', this.value)"><option value="">Toutes</option>${optN}</select></label>
+    <label>Recherche<input type="search" placeholder="Commune, club..." value="${esc(f.texte)}" onchange="app.filtre('texte', this.value)"></label>
+    <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" style="width:auto" ${f.passes ? 'checked' : ''} onchange="app.filtre('passes', this.checked)"> Concours passés</label>
+    <div style="margin-left:auto;display:flex;gap:6px">
+      <button class="${modeMois ? 'secondaire' : ''}" onclick="location.hash='#calendrier'">Liste</button>
+      <button class="${modeMois ? '' : 'secondaire'}" onclick="location.hash='#mois'">Mois</button>
+    </div>
+  </div>`;
+  if (estValide()) html += `<div class="msg info">Tu es connecté : tu vois aussi les <strong>concours provisoires</strong> (demandes en cours), en hachuré ou avec l'étiquette « Provisoire ». Ils restent invisibles du public tant qu'ils ne sont pas validés.</div>`;
+  html += modeMois ? vueMois() : vueListe();
+  return html;
+}
+function carteConcours(c, avecActions = false) {
+  const d = versDate(c.date_debut);
+  const tags = (c.niveaux || []).map(id => niveau(id)).filter(Boolean)
+    .map(n => `<span class="tag">${esc(n.nom)}</span>`).join('');
+  const le = d => esc(new Date(d).toLocaleDateString('fr-FR'));
+  let suivi = '';
+  if (avecActions) {
+    if (c.statut === 'provisoire' && !c.demande_envoyee_le)
+      suivi = '<div class="suivi"><strong>Demande pas encore envoyée à la SCMCA.</strong></div>';
+    else if (c.statut === 'provisoire')
+      suivi = `<div class="suivi">Demande envoyée à la SCMCA le ${le(c.demande_envoyee_le)}. En attente de sa décision : tu seras prévenu par mail.</div>`;
+    else if (c.statut === 'confirme')
+      suivi = `<div class="suivi ok">Validé par la SCMCA${c.decision_le ? ' le ' + le(c.decision_le) : ''} : visible sur le calendrier public.</div>`;
+    else if (c.statut === 'refuse')
+      suivi = `<div class="suivi refus">Refusé par la SCMCA${c.decision_le ? ' le ' + le(c.decision_le) : ''}.${c.decision_raison ? ' Motif : ' + esc(c.decision_raison) + '.' : ''} Tu peux modifier le concours puis renvoyer la demande.</div>`;
+  }
+  const btn = (cls, js, txt) => `<button class="petit ${cls}" onclick="event.stopPropagation(); ${js}">${txt}</button>`;
+  let boutonDemande = '';
+  if (c.statut === 'provisoire' && !c.demande_envoyee_le)
+    boutonDemande = btn('', `app.envoyerDemande(${c.id})`, 'Envoyer la demande à la SCMCA');
+  if (c.statut === 'provisoire' && c.demande_envoyee_le)
+    boutonDemande = btn('secondaire', `app.envoyerDemande(${c.id})`, 'Renvoyer la demande')
+      + btn('danger', `app.changerStatut(${c.id}, 'annule')`, 'Annuler le concours');
+  if (c.statut === 'refuse')
+    boutonDemande = btn('', `app.envoyerDemande(${c.id})`, 'Renvoyer la demande');
+  if (c.statut === 'confirme')
+    boutonDemande = btn('danger', `app.changerStatut(${c.id}, 'annule')`, 'Annuler le concours');
+  // les admins du site peuvent valider a la place de la SCMCA en cas de besoin
+  if (estAdmin() && c.statut === 'provisoire')
+    boutonDemande = btn('valider', `app.changerStatut(${c.id}, 'confirme')`, 'Valider (admin)') + boutonDemande;
+  const actions = avecActions ? `${suivi}<div class="actions">
+      ${boutonDemande}
+      <button class="petit secondaire" onclick="event.stopPropagation(); location.hash='#concours/${c.id}'">Modifier</button>
+      <button class="petit secondaire" onclick="event.stopPropagation(); app.dupliquer(${c.id})">Dupliquer</button>
+      <button class="petit danger" onclick="event.stopPropagation(); app.supprimerConcours(${c.id})">Supprimer</button></div>` : '';
+  return `<div class="carte concours" onclick="app.detail(${c.id})">
+    <div class="date-bloc"><div class="j">${d.getDate()}</div><div class="m">${d.toLocaleDateString('fr-FR', { month: 'short' })}</div></div>
+    <div class="info">
+      <div class="titre">${esc(titreConcours(c))}</div>
+      <div class="sous">${esc(fmtPeriode(c))} - ${esc(c.commune)}${c.departement ? ' (' + esc(c.departement) + ')' : ''}${c.organisateur?.nom_club ? ' - ' + esc(c.organisateur.nom_club) : ''}</div>
+      <div class="tags">${badgesConcours(c)}${tags}</div>
+      ${actions}
+    </div></div>`;
+}
+function vueListe() {
+  const liste = concoursFiltres();
+  if (!liste.length) return '<p class="vide">Aucun concours ne correspond à ces critères.</p>';
+  let html = '', moisCourant = '';
+  for (const c of liste) {
+    const m = versDate(c.date_debut).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+    if (m !== moisCourant) { html += `<div class="mois-titre">${esc(m)}</div>`; moisCourant = m; }
+    html += carteConcours(c);
+  }
+  return html;
+}
+function vueMois() {
+  const m = etat.moisAffiche;
+  const tous = etat.concours.filter(concoursFiltresSansDate);
+  const premier = new Date(m.getFullYear(), m.getMonth(), 1);
+  const debut = new Date(premier); debut.setDate(1 - (premier.getDay() + 6) % 7);
+  const dernier = new Date(m.getFullYear(), m.getMonth() + 1, 0);
+  const t = aujourdhui();
+  let html = `<div class="cal-nav"><button class="secondaire petit" onclick="app.mois(-1)">&lsaquo; Préc.</button>
+    <div class="t">${esc(m.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }))}</div>
+    <button class="secondaire petit" onclick="app.mois(1)">Suiv. &rsaquo;</button>
+    <button class="secondaire petit" onclick="app.mois(0)">Aujourd'hui</button></div>
+    <div class="mg"><div class="mg-entete">${['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'].map(j => `<div><span class="long">${j}</span><span class="court">${j.slice(0, 3)}</span></div>`).join('')}</div>`;
+  const semaine = new Date(debut);
+  while (semaine <= dernier) {
+    const jours = [...Array(7)].map((_, i) => { const d = new Date(semaine); d.setDate(semaine.getDate() + i); return d; });
+    const d0 = isoLocal(jours[0]), d6 = isoLocal(jours[6]);
+    // concours qui touchent cette semaine, places en "couloirs" pour ne pas se chevaucher
+    const ev = tous.filter(c => c.date_debut <= d6 && (c.date_fin || c.date_debut) >= d0)
+      .map(c => {
+        const deb = c.date_debut < d0 ? d0 : c.date_debut, fin = (c.date_fin || c.date_debut) > d6 ? d6 : (c.date_fin || c.date_debut);
+        const col = j => jours.findIndex(x => isoLocal(x) === j);
+        return { c, s: col(deb), e: col(fin), suiteG: c.date_debut < d0, suiteD: (c.date_fin || c.date_debut) > d6 };
+      })
+      .sort((a, b) => a.s - b.s || (b.e - b.s) - (a.e - a.s));
+    const couloirs = [];
+    for (const x of ev) {
+      let k = couloirs.findIndex(fin => fin < x.s);
+      if (k < 0) { k = couloirs.length; couloirs.push(-1); }
+      couloirs[k] = x.e; x.k = k;
+    }
+    html += `<div class="mg-semaine" style="--n:${Math.max(couloirs.length, 1)}">`;
+    jours.forEach((d, i) => {
+      const iso = isoLocal(d);
+      html += `<div class="mg-jour ${d.getMonth() !== m.getMonth() ? 'hors' : ''} ${i >= 5 ? 'we' : ''} ${iso === t ? 'auj' : ''}" style="grid-column:${i + 1}"><span class="n">${d.getDate()}</span></div>`;
+    });
+    for (const x of ev) {
+      const c = x.c, fams = famillesConcours(c);
+      const nivs = (c.niveaux || []).map(id => niveau(id)?.nom).filter(Boolean).join(', ');
+      const qualif = (c.championnats || []).length ? '<span class="q">Q</span>' : '';
+      const autres = fams.length > 1 ? `<span class="autres">${fams.slice(1).map(f => `<i style="background:${couleurFamille(f)}"></i>`).join('')}</span>` : '';
+      const classes = ['barre', c.statut === 'provisoire' ? 'provisoire' : '', c.statut === 'annule' ? 'annule' : '', x.suiteG ? 'suite-g' : '', x.suiteD ? 'suite-d' : ''].join(' ');
+      html += `<div class="${classes}" style="grid-column:${x.s + 1} / ${x.e + 2}; grid-row:${x.k + 2}; background-color:${couleurFamille(fams[0])}"
+        title="${esc(titreConcours(c) + ' - ' + fmtPeriode(c) + (nivs ? ' - ' + nivs : ''))}" onclick="app.detail(${c.id})">${qualif}${esc(c.commune)}${nivs ? ' · ' + esc(nivs) : ''}${autres}</div>`;
+    }
+    html += '</div>';
+    semaine.setDate(semaine.getDate() + 7);
+  }
+  html += '</div>';
+  const familles = etat.familles.filter(f => f.actif);
+  html += `<div class="legende">
+    <div class="groupe"><span class="titre-leg">Familles :</span>${familles.map(f => `<span><span class="leg-ech" style="background-color:${couleurFamille(f)}"></span>${esc(f.nom)}</span>`).join('')}</div>
+  </div><div class="legende">
+    <div class="groupe"><span class="titre-leg">Statut :</span>
+      <span><span class="leg-ech"></span>Validé SCMCA</span>
+      ${estValide() ? '<span><span class="leg-ech provisoire"></span>Provisoire (visible des organisateurs uniquement)</span>' : ''}
+      <span><span class="leg-ech annule"></span>Annulé</span>
+      <span><span class="barre" style="display:inline-block;background:#7b827d;padding:0 5px;height:20px;line-height:20px"><span class="q" style="display:inline-block">Q</span></span> Qualificatif</span>
+      <span><span class="barre" style="display:inline-block;background:#7b827d;padding:0 5px;height:20px;line-height:20px"><span class="autres" style="display:inline-flex;margin:0"><i style="background:#2f6690"></i></span></span> Autre famille au même concours</span>
+    </div></div>
+    <p class="sous">Clique sur un concours pour voir le détail.</p>`;
+  return html;
+}
+function concoursFiltresSansDate(c) {
+  const sauv = etat.filtres.passes; etat.filtres.passes = true;
+  const ok = concoursFiltres().includes(c);
+  etat.filtres.passes = sauv;
+  return ok;
+}
+// Lien par defaut vers le calendrier du site CUN, quand le concours n'a pas d'adresse web valide.
+// Choisi selon les epreuves : Inter-races SCC (annee du concours), FCI style traditionnel (TS) ou collecting (CS).
+// Les autres types (Continental, Border, FSDS, Tests) n'ont pas de lien par defaut.
+const CUN_IR = 'https://cuntroupeau.fr/MesPHP/affiche_calendrier_IR2025.php?annee=';
+const CUN_FCI_TS = 'https://cuntroupeau.fr/MesPHP/affiche_calendrier_FC.php';
+const CUN_FCI_CS = 'https://cuntroupeau.fr/MesPHP/affiche_calendrier_FCI_Collecting.php';
+function lienCun(c) {
+  const nivs = (c.niveaux || []).map(niveau).filter(Boolean);
+  const fam = n => (famille(n.famille_id) || {}).nom || '';
+  if (nivs.some(n => fam(n).startsWith('Inter-races'))) return CUN_IR + String(c.date_debut || '').slice(0, 4);
+  const fci = nivs.filter(n => fam(n) === 'FCI');
+  if (fci.some(n => !/\bCS\b/.test(n.nom))) return CUN_FCI_TS;   // TS et NHAT
+  if (fci.length) return CUN_FCI_CS;
+  return null;
+}
+// Transforme un texte saisi en adresse web utilisable, ou null si ce n'en est pas une
+function adresseWeb(v) {
+  const t = String(v || '').trim();
+  if (/^https?:\/\/\S+$/i.test(t)) return t;
+  if (/^www\.\S+$/i.test(t) || /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(t)) return 'https://' + t;
+  return null;
+}
+function detailHtml(c) {
+  const o = c.organisateur || {};
+  const lignes = [
+    ['Dates', fmtPeriode(c)],
+    ['Lieu', [c.adresse, c.commune, c.departement, c.region].filter(Boolean).join(', ')],
+    ['Épreuves', (c.niveaux || []).map(nomNiveau).filter(Boolean).join(' ; ')],
+    ['Juge(s)', nomsJuges(c)],
+    ['Qualificatif pour', nomsChamp(c).join(', ')],
+    ['Ouverture des inscriptions', fmt(c.inscription_ouverture)],
+    ['Clôture des inscriptions', fmt(c.inscription_cloture)],
+    ['Places', c.places],
+    ['Statut', STATUTS[c.statut]],
+    ['Contact', c.contact],
+    ['Remarques', c.remarques],
+  ].filter(([, v]) => v !== null && v !== undefined && v !== '');
+  // si le champ contient une adresse web : bouton ; sinon : lien par defaut (s'il existe) et le texte saisi en information
+  const url = adresseWeb(c.inscription_lien) || lienCun(c);
+  const texteInscription = c.inscription_lien && !adresseWeb(c.inscription_lien) ? c.inscription_lien : '';
+  if (texteInscription) lignes.push(['Inscriptions', texteInscription]);
+  const lien = url ? `<p><a class="bouton" href="${esc(url)}" target="_blank" rel="noopener">S'inscrire / plus d'infos</a></p>` : '';
+  const orga = [o.nom_club, o.responsable, o.telephone, o.email].filter(Boolean).map(esc).join(' - ');
+  return `<button class="fermer secondaire petit" onclick="app.fermer()">Fermer</button>
+    <h2 style="padding-right:70px">${esc(titreConcours(c))}</h2>
+    <div class="tags">${badgesConcours(c)}</div>
+    <dl>${lignes.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    ${lien}
+    ${orga ? `<h3>Organisateur</h3><p>${orga}${adresseWeb(o.site_web) ? ` - <a href="${esc(adresseWeb(o.site_web))}" target="_blank" rel="noopener">site</a>` : ''}</p>` : ''}`;
+}
+
+// ---------- vue : mentions legales ----------
+function vueMentions() {
+  return `<div class="carte mentions" style="max-width:820px">
+  <h2>Mentions légales et données personnelles</h2>
+  <div class="msg info">Site en phase de test. Ce projet d'agenda commun des concours de chiens de troupeau est proposé à la Société Canine Midi Côte d'Azur. À ce stade, il ne s'agit pas d'une publication officielle de l'association.</div>
+
+  <h3>Responsable de la publication</h3>
+  <p>Patrick Servais, porteur du projet.<br>Contact : <a href="mailto:scmca.concours.troupeau@gmail.com">scmca.concours.troupeau@gmail.com</a></p>
+
+  <h3>Hébergement</h3>
+  <p>Les pages du site sont hébergées par GitHub, Inc. (service GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.<br>
+  Les comptes et les données des concours sont hébergés par Supabase, dans un centre de données situé à Paris (Union européenne).<br>
+  Les mails du site (confirmation d'inscription, mot de passe oublié, notifications) sont envoyés par Brevo, société française.</p>
+
+  <h3>Contenus</h3>
+  <p>Les informations sur les concours (dates, lieux, épreuves, juges, inscriptions) sont saisies par les clubs organisateurs, sous leur responsabilité. En cas de doute, vérifiez toujours auprès de l'organisateur du concours.</p>
+
+  <h3>Données personnelles</h3>
+  <p><strong>Visiteurs et concurrents :</strong> aucune donnée personnelle n'est collectée. Le site n'utilise ni cookies publicitaires, ni outil de mesure d'audience.</p>
+  <p><strong>Organisateurs :</strong> lors de la création d'un compte, le site enregistre l'adresse mail et le mot de passe (stocké sous forme chiffrée, illisible par quiconque), puis les informations saisies dans la fiche organisateur (nom du club, responsable, téléphone, email de contact, lieu habituel, site web) et dans les concours publiés. Une fois connecté, un jeton de session est conservé dans le navigateur pour rester connecté. Il est strictement nécessaire au fonctionnement.</p>
+  <ul>
+    <li><strong>Finalité :</strong> publier un calendrier commun des concours et permettre à chaque club de gérer ses propres concours.</li>
+    <li><strong>Base légale :</strong> la demande de l'organisateur lorsqu'il crée son compte, et son accord pour la publication des informations qu'il saisit.</li>
+    <li><strong>Informations publiques :</strong> pour les comptes validés, le nom du club, le responsable, le téléphone, l'email de contact, le site web et les informations des concours sont visibles par tous. Ne renseignez que des coordonnées que vous acceptez de voir publiées.</li>
+    <li><strong>Destinataires :</strong> les administrateurs du site, la Société Canine Midi Côte d'Azur pour les demandes de concours que l'organisateur choisit de lui envoyer, et les prestataires techniques cités plus haut (Supabase, Brevo), uniquement pour faire fonctionner le service. Les données ne sont ni vendues, ni cédées.</li>
+    <li><strong>Durée de conservation :</strong> tant que le compte existe. Un compte et ses concours peuvent être supprimés sur simple demande.</li>
+  </ul>
+  <p><strong>Vos droits :</strong> vous pouvez accéder à vos données, les corriger (directement dans « Ma fiche »), demander leur suppression ou vous opposer à leur publication en écrivant à <a href="mailto:scmca.concours.troupeau@gmail.com">scmca.concours.troupeau@gmail.com</a>. Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL (<a href="https://www.cnil.fr" target="_blank" rel="noopener">www.cnil.fr</a>).</p>
+
+  <p class="sous">Dernière mise à jour : novembre 2026.</p>
+  </div>`;
+}
+
+// ---------- vue : decision de la SCMCA (lien recu par mail) ----------
+async function chargerDecision(jeton) {
+  etat.decision = { jeton, data: null, erreur: null };
+  if (!/^[0-9a-f-]{36}$/i.test(jeton || '')) { etat.decision.erreur = 'Lien invalide.'; return; }
+  const { data, error } = await sb.rpc('demande_par_jeton', { p_jeton: jeton });
+  if (error) etat.decision.erreur = traduireErreur(error);
+  else if (!data) etat.decision.erreur = "Ce lien n'est plus valable. La demande a peut-être été renvoyée par l'organisateur : utilisez le lien du mail le plus récent.";
+  else etat.decision.data = data;
+}
+function vueDecision(jeton, choix) {
+  const lienAgenda = `<p><a href="#mois">Voir l'agenda des concours</a></p>`;
+  const dc = etat.decision || {};
+  if (dc.erreur) return `<div class="carte decision" style="max-width:720px"><h2>Demande de concours</h2>${blocMessage()}<div class="msg err">${esc(dc.erreur)}</div>${lienAgenda}</div>`;
+  const d = dc.data; if (!d) return '<p class="vide">Chargement...</p>';
+  const periode = fmtPeriode({ date_debut: d.date_debut, date_fin: d.date_fin });
+  const lignes = [
+    ['Club', d.club], ['Dates', periode],
+    ['Lieu', [d.adresse, d.commune, d.departement].filter(Boolean).join(', ')],
+    ['Épreuves', d.epreuves], ['Juge(s)', [d.juges, d.juge_autre].filter(Boolean).join(', ')],
+    ['Qualificatif pour', d.championnats], ['Remarques', d.remarques],
+    ['Contact', [d.responsable, d.telephone, d.email].filter(Boolean).join(' - ')],
+  ].filter(([, v]) => v);
+  const fiche = `<dl>${lignes.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+  const autres = (d.autres || []).length
+    ? `<div class="msg info"><strong>Autres concours prévus à ces dates ou juste à côté :</strong><ul>${d.autres.map(x =>
+        `<li>${esc(fmtPeriode(x))} - ${esc(x.commune)}${x.departement ? ' (' + esc(x.departement) + ')' : ''}${x.club ? ' - ' + esc(x.club) : ''} - ${esc(STATUTS[x.statut] || x.statut)}</li>`).join('')}</ul></div>`
+    : '<div class="msg ok">Aucun autre concours prévu à ces dates.</div>';
+  let zone;
+  if (d.statut !== 'provisoire' || d.decision_le) {
+    zone = d.statut === 'confirme'
+      ? '<div class="msg ok"><strong>Cette demande a été validée.</strong> Le concours est sur le calendrier officiel et l\'organisateur a été prévenu.</div>'
+      : d.statut === 'refuse'
+        ? `<div class="msg err"><strong>Cette demande a été refusée.</strong>${d.decision_raison ? ' Motif : ' + esc(d.decision_raison) : ''} L'organisateur a été prévenu.</div>`
+        : '<div class="msg info">Ce concours a été annulé par l\'organisateur.</div>';
+  } else if (choix === 'refuser') {
+    zone = `<h3>Refuser la demande</h3>
+      <div class="champ"><label>Motif du refus (transmis à l'organisateur)</label><textarea id="d-raison" placeholder="Par exemple : date déjà prise par un autre club"></textarea></div>
+      <div class="actions"><button class="danger gros" onclick="app.decider('${esc(jeton)}', 'refuser')">Confirmer le refus</button>
+      <button class="secondaire" onclick="location.hash='#decision/${esc(jeton)}/valider'">Finalement, valider</button></div>`;
+  } else {
+    zone = `<h3>Valider la demande</h3>
+      <p>En validant, le concours apparaît aussitôt sur le calendrier officiel et l'organisateur est prévenu par mail.</p>
+      <div class="actions"><button class="valider gros" onclick="app.decider('${esc(jeton)}', 'valider')">Confirmer la validation</button>
+      <button class="secondaire" onclick="location.hash='#decision/${esc(jeton)}/refuser'">Refuser plutôt</button></div>`;
+  }
+  return `<div class="carte decision" style="max-width:720px">
+    <h2>Demande de concours : ${esc(d.commune)}</h2>${blocMessage()}
+    ${fiche}${autres}${zone}${lienAgenda}</div>`;
+}
+
+// ---------- vue : connexion ----------
+function vueConnexion(mode = 'connexion') {
+  if (estConnecte()) { location.hash = '#fiche'; return ''; }
+  const onglet = (m, t) => `<button class="${mode === m ? 'actif' : ''}" onclick="location.hash='#${m}'">${t}</button>`;
+  let corps = '';
+  if (mode === 'connexion') corps = `
+    <div class="champ"><label>Email</label><input id="c-email" type="email" autocomplete="email"></div>
+    <div class="champ" style="margin-top:8px"><label>Mot de passe</label><input id="c-mdp" type="password" autocomplete="current-password"
+      onkeydown="if(event.key==='Enter') app.connexion()"></div>
+    <div class="actions"><button onclick="app.connexion()">Se connecter</button></div>`;
+  if (mode === 'inscription') corps = `
+    <p class="sous">Crée ton compte organisateur. Un administrateur devra le valider avant que tu puisses publier des concours.</p>
+    <div class="champ"><label>Nom du club ou de l'organisateur</label><input id="i-club"></div>
+    <div class="champ" style="margin-top:8px"><label>Email</label><input id="i-email" type="email" autocomplete="email"></div>
+    <div class="champ" style="margin-top:8px"><label>Mot de passe (8 caractères minimum)</label><input id="i-mdp" type="password" autocomplete="new-password"></div>
+    <div class="actions"><button onclick="app.inscription()">Créer mon compte</button></div>`;
+  if (mode === 'oubli') corps = `
+    <p class="sous">Indique ton email, tu recevras un lien pour choisir un nouveau mot de passe.</p>
+    <div class="champ"><label>Email</label><input id="o-email" type="email"></div>
+    <div class="actions"><button onclick="app.oubli()">Envoyer le lien</button></div>`;
+  return `<h2>Espace organisateur</h2>
+    <div class="msg info" style="max-width:640px">Espace réservé aux <strong>clubs organisateurs de concours</strong>. Les visiteurs et les concurrents n'ont pas besoin de compte pour consulter le calendrier : <a href="#calendrier">voir le calendrier</a>.</div>
+    <div class="onglets">${onglet('connexion', 'Connexion')}${onglet('inscription', 'Créer un compte')}${onglet('oubli', 'Mot de passe oublié')}</div>
+    ${blocMessage()}<div class="carte" style="max-width:460px">${corps}</div>`;
+}
+function vueNouveauMdp() {
+  return `<h2>Nouveau mot de passe</h2>${blocMessage()}
+    <div class="carte" style="max-width:460px">
+      <div class="champ"><label>Nouveau mot de passe</label><input id="n-mdp" type="password" autocomplete="new-password"></div>
+      <div class="actions"><button onclick="app.nouveauMdp()">Enregistrer</button></div></div>`;
+}
+
+// ---------- vue : fiche organisateur ----------
+function casesNiveaux(nom, selection) {
+  return etat.familles.filter(f => f.actif).map(f => {
+    const nivs = etat.niveaux.filter(n => n.famille_id === f.id && (n.actif || selection.includes(n.id)));
+    if (!nivs.length) return '';
+    return `<fieldset><legend>${esc(f.nom)}</legend><div class="cases">${nivs.map(n =>
+      `<label><input type="checkbox" name="${nom}" value="${n.id}" ${selection.includes(n.id) ? 'checked' : ''}> ${esc(n.nom)}</label>`).join('')}</div></fieldset>`;
+  }).join('');
+}
+function selectRegion(id, val) {
+  return `<select id="${id}"><option value="">--</option>${REGIONS.map(r => `<option ${r === val ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>`;
+}
+function vueFiche() {
+  if (!estConnecte()) { location.hash = '#connexion'; return ''; }
+  const p = etat.profil;
+  if (!p) return '<p class="vide">Fiche introuvable. Déconnecte-toi puis reconnecte-toi.</p>';
+  const statut = {
+    en_attente: '<div class="msg info">Ton compte est en attente de validation par un administrateur. Tu peux déjà remplir ta fiche.</div>',
+    refuse: '<div class="msg err">Ton compte a été refusé. Contacte un administrateur si c\'est une erreur.</div>',
+    valide: '',
+  }[p.statut];
+  const ch = (id, label, val, type = 'text', large = false) =>
+    `<div class="champ ${large ? 'large' : ''}"><label>${label}</label><input id="${id}" type="${type}" value="${esc(val)}"></div>`;
+  return `<h2>Ma fiche organisateur</h2>${blocMessage()}${statut}
+    <div class="carte">
+      <p class="sous">Ces informations sont visibles publiquement sur les concours que tu publies (voir les <a href="#mentions">données personnelles</a>). Le lieu et les épreuves serviront à pré-remplir tes nouveaux concours.</p>
+      <div class="grille">
+        ${ch('f-club', 'Nom du club / organisateur *', p.nom_club)}
+        ${ch('f-resp', 'Responsable', p.responsable)}
+        ${ch('f-email', 'Email de contact', p.email, 'email')}
+        ${ch('f-tel', 'Téléphone', p.telephone, 'tel')}
+        <div class="champ"><label>Région</label>${selectRegion('f-region', p.region)}</div>
+        ${ch('f-dep', 'Département (ex : 13)', p.departement)}
+        ${ch('f-commune', 'Commune habituelle des concours', p.commune_habituelle)}
+        ${ch('f-adresse', 'Adresse / terrain habituel', p.adresse_habituelle)}
+        ${ch('f-site', 'Site web ou page Facebook', p.site_web, 'url', true)}
+      </div>
+      <h3>Épreuves que le club organise</h3>
+      ${casesNiveaux('f-niv', p.epreuves_proposees || [])}
+      <div class="actions"><button onclick="app.enregistrerFiche()">Enregistrer ma fiche</button></div>
+    </div>`;
+}
+
+// ---------- vue : mes concours ----------
+function vueMesConcours() {
+  if (!estValide()) { location.hash = '#fiche'; return ''; }
+  const uid = etat.session.user.id;
+  const liste = etat.concours.filter(c => (estAdmin() && etat.tousConcours) || c.organisateur_id === uid)
+    .slice().sort((a, b) => b.date_debut.localeCompare(a.date_debut));
+  return `<h2>${etat.tousConcours ? 'Tous les concours' : 'Mes concours'}</h2>${blocMessage()}
+    <div class="actions" style="margin:0 0 12px">
+      <button onclick="location.hash='#concours/nouveau'">+ Nouveau concours</button>
+      ${estAdmin() ? `<button class="secondaire" onclick="app.basculerTous()">${etat.tousConcours ? 'Voir seulement les miens' : 'Voir tous les concours (admin)'}</button>` : ''}
+    </div>
+    ${liste.length ? liste.map(c => carteConcours(c, true)).join('') : '<p class="vide">Aucun concours pour le moment.</p>'}`;
+}
+function vueFormConcours(id) {
+  if (!estValide()) { location.hash = '#fiche'; return ''; }
+  const p = etat.profil;
+  let c;
+  if (id === 'nouveau') {
+    const modele = etat.modele; etat.modele = null;
+    c = modele || {
+      commune: p.commune_habituelle || '', departement: p.departement || '', region: p.region || '',
+      adresse: p.adresse_habituelle || '', niveaux: p.epreuves_proposees || [], juges: [], championnats: [],
+      contact: [p.responsable, p.telephone, p.email].filter(Boolean).join(' - '), statut: 'provisoire',
+    };
+  } else {
+    c = etat.concours.find(x => String(x.id) === id);
+    if (!c) return '<p class="vide">Concours introuvable.</p>';
+  }
+  const ch = (cid, label, val, type = 'text', large = false, extra = '') =>
+    `<div class="champ ${large ? 'large' : ''}"><label>${label}</label><input id="${cid}" type="${type}" value="${esc(val)}" ${extra}></div>`;
+  const jugesDispo = etat.juges.filter(j => j.actif || (c.juges || []).includes(j.id));
+  const champDispo = etat.championnats.filter(x => x.actif || (c.championnats || []).includes(x.id));
+  return `<h2>${id === 'nouveau' ? 'Nouveau concours' : 'Modifier le concours'}</h2>${blocMessage()}
+  <div class="carte">
+    <h3 style="margin-top:0">Quand et où</h3>
+    <div class="grille">
+      ${ch('k-titre', 'Titre (facultatif, sinon généré automatiquement)', c.titre, 'text', true)}
+      ${ch('k-debut', 'Date de début *', c.date_debut, 'date', false, `oninput="app.datesLiees('k-debut', 'k-fin'); app.verifierConflits('${esc(id)}')"`)}
+      ${ch('k-fin', 'Date de fin (si plusieurs jours)', c.date_fin, 'date', false, `min="${esc(c.date_debut || '')}" onfocus="app.ouvrirApres('k-debut', 'k-fin')" onclick="app.ouvrirApres('k-debut', 'k-fin')" oninput="app.verifierConflits('${esc(id)}')"`)}
+      ${ch('k-commune', 'Commune *', c.commune)}
+      ${ch('k-dep', 'Département', c.departement)}
+      <div class="champ"><label>Région</label>${selectRegion('k-region', c.region)}</div>
+      ${ch('k-adresse', 'Adresse / lieu-dit', c.adresse)}
+    </div>
+    <div id="conflits" class="conflits">${htmlConflits(c.date_debut, c.date_fin, id)}</div>
+    <h3>Épreuves</h3>
+    ${casesNiveaux('k-niv', c.niveaux || [])}
+    <h3>Juge(s)</h3>
+    ${jugesDispo.length ? `<div class="cases">${jugesDispo.map(j =>
+      `<label><input type="checkbox" name="k-juge" value="${j.id}" ${(c.juges || []).includes(j.id) ? 'checked' : ''}> ${esc(j.nom)}${j.secteur ? ' <span class="sous">(' + esc(j.secteur) + ')</span>' : ''}</label>`).join('')}</div>`
+      : '<p class="sous">La liste officielle des juges n\'est pas encore remplie.</p>'}
+    <div class="champ" style="margin-top:8px"><label>Autre juge (s'il n'est pas dans la liste)</label><input id="k-juge-autre" value="${esc(c.juge_autre)}"></div>
+    <h3>Qualificatif pour</h3>
+    <div class="cases">${champDispo.map(x =>
+      `<label><input type="checkbox" name="k-champ" value="${x.id}" ${(c.championnats || []).includes(x.id) ? 'checked' : ''}> ${esc(x.nom)}</label>`).join('')}</div>
+    <h3>Inscriptions</h3>
+    <div class="grille">
+      ${ch('k-ouv', 'Ouverture des inscriptions', c.inscription_ouverture, 'date', false, `oninput="app.datesLiees('k-ouv', 'k-clo')"`)}
+      ${ch('k-clo', 'Clôture des inscriptions', c.inscription_cloture, 'date', false, `min="${esc(c.inscription_ouverture || '')}" onfocus="app.ouvrirApres('k-ouv', 'k-clo')" onclick="app.ouvrirApres('k-ouv', 'k-clo')"`)}
+      ${ch('k-places', 'Nombre de places', c.places, 'number', false, 'min="0"')}
+      ${ch('k-lien', "Lien d'inscription (adresse web, ex : www.monclub.fr/inscription - vide : calendrier du site CUN)", c.inscription_lien, 'text')}
+      ${ch('k-contact', 'Contact', c.contact, 'text', true)}
+    </div>
+    <h3>Statut et remarques</h3>
+    <div class="grille">
+      <div class="champ large" style="max-width:420px"><label>Statut</label><select id="k-statut">${Object.entries(STATUTS)
+        .filter(([k]) => estAdmin() || k === 'provisoire' || k === 'annule' || k === c.statut)
+        .map(([k, v]) => `<option value="${k}" ${c.statut === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+        ${estAdmin() ? '' : '<span class="sous">La validation est faite par la SCMCA, depuis le mail de demande.</span>'}</div>
+      <div class="champ large"><label>Remarques</label><textarea id="k-rem">${esc(c.remarques)}</textarea></div>
+    </div>
+    <div class="actions">
+      <button onclick="app.enregistrerConcours('${esc(id)}')">Enregistrer</button>
+      <button class="secondaire" onclick="location.hash='#mes-concours'">Annuler</button>
+    </div>
+  </div>`;
+}
+
+// ---------- conflits de dates ----------
+function decaler(iso, jours) { const d = versDate(iso); d.setDate(d.getDate() + jours); return isoLocal(d); }
+function htmlConflits(debut, fin, idExclu) {
+  if (!debut) return '';
+  const a = decaler(debut, -1), b = decaler(fin && fin >= debut ? fin : debut, 1);
+  const proches = etat.concours.filter(x => String(x.id) !== String(idExclu) && x.statut !== 'annule' && x.statut !== 'refuse'
+    && x.date_debut <= b && (x.date_fin || x.date_debut) >= a);
+  if (!proches.length) return '';
+  return `<div class="msg err" style="margin:0"><strong>Attention, d'autres concours sont prévus à ces dates ou juste à côté :</strong><ul>${proches.map(x =>
+    `<li>${esc(fmtPeriode(x))} - ${esc(x.commune)}${x.departement ? ' (' + esc(x.departement) + ')' : ''}${x.organisateur?.nom_club ? ' - ' + esc(x.organisateur.nom_club) : ''} - ${esc(STATUTS[x.statut])}</li>`).join('')}</ul>
+    Tu peux maintenir ta date, mais pense à te coordonner avec ces clubs.</div>`;
+}
+
+// ---------- vue : administration ----------
+const CONFIG_LISTES = {
+  familles: { titre: 'Familles d\'épreuves', champs: [['nom', 'Nom', 'text'], ['couleur', 'Couleur', 'color'], ['ordre', 'Ordre', 'number'], ['actif', 'Active', 'checkbox']] },
+  niveaux: { titre: 'Épreuves / niveaux', champs: [['famille_id', 'Famille', 'famille'], ['nom', 'Nom', 'text'], ['ordre', 'Ordre', 'number'], ['actif', 'Active', 'checkbox']] },
+  championnats: { titre: 'Championnats', champs: [['nom', 'Nom', 'text'], ['ordre', 'Ordre', 'number'], ['actif', 'Actif', 'checkbox']] },
+  juges: { titre: 'Juges officiels', champs: [['nom', 'Nom', 'text'], ['secteur', 'Secteur', 'text'], ['actif', 'Actif', 'checkbox']] },
+};
+function champListe(table, idLigne, [nom, , type], val) {
+  const idc = `l-${table}-${idLigne}-${nom}`;
+  if (type === 'checkbox') return `<input type="checkbox" id="${idc}" style="width:auto" ${val ? 'checked' : ''}>`;
+  if (type === 'famille') return `<select id="${idc}">${etat.familles.map(f => `<option value="${f.id}" ${f.id === val ? 'selected' : ''}>${esc(f.nom)}</option>`).join('')}</select>`;
+  if (type === 'color') {
+    const f = table === 'familles' && idLigne !== 'nouveau' ? famille(idLigne) : null;
+    return `<input id="${idc}" type="color" style="width:56px;height:32px;padding:2px" value="${esc(val || (f ? couleurFamille(f) : '#6b7280'))}">`;
+  }
+  return `<input id="${idc}" type="${type}" value="${esc(val)}">`;
+}
+function editeurListe(table) {
+  const cfg = CONFIG_LISTES[table];
+  let lignes = etat[table].slice();
+  if (table === 'niveaux') lignes.sort((a, b) => (famille(a.famille_id)?.ordre ?? 0) - (famille(b.famille_id)?.ordre ?? 0) || a.ordre - b.ordre);
+  const entete = cfg.champs.map(c => `<th>${c[1]}</th>`).join('') + '<th></th>';
+  const corps = lignes.map(l => `<tr>${cfg.champs.map(c => `<td>${champListe(table, l.id, c, l[c[0]])}</td>`).join('')}
+    <td style="white-space:nowrap"><button class="petit" onclick="app.majLigne('${table}', ${l.id})">OK</button>
+    <button class="petit danger" onclick="app.supprLigne('${table}', ${l.id})">X</button></td></tr>`).join('');
+  const defauts = { ordre: 0, actif: true, famille_id: etat.familles[0]?.id };
+  const ajout = `<tr>${cfg.champs.map(c => `<td>${champListe(table, 'nouveau', c, defauts[c[0]] ?? '')}</td>`).join('')}
+    <td><button class="petit" onclick="app.ajoutLigne('${table}')">Ajouter</button></td></tr>`;
+  return `<h3>${cfg.titre}</h3><div class="tableau"><table><tr>${entete}</tr>${corps}${ajout}</table></div>
+    <p class="sous">Conseil : plutôt que supprimer un élément déjà utilisé, décoche "Actif" pour le masquer des formulaires.</p>`;
+}
+function vueAdmin() {
+  if (!estAdmin()) { location.hash = '#calendrier'; return ''; }
+  const o = etat.ongletAdmin;
+  const onglet = (k, t) => `<button class="${o === k ? 'actif' : ''}" onclick="app.ongletAdmin('${k}')">${t}</button>`;
+  let corps = '';
+  if (o === 'comptes') {
+    const comptes = etat.comptes || [];
+    const attente = comptes.filter(c => c.statut === 'en_attente').length;
+    corps = `<p class="sous">${attente} compte(s) en attente de validation.</p><div class="tableau"><table>
+      <tr><th>Club</th><th>Responsable</th><th>Email</th><th>Inscrit le</th><th>Statut</th><th>Role</th></tr>
+      ${comptes.map(c => `<tr>
+        <td>${esc(c.nom_club || '(sans nom)')}</td><td>${esc(c.responsable)}</td><td>${esc(c.email)}</td>
+        <td>${esc(new Date(c.created_at).toLocaleDateString('fr-FR'))}</td>
+        <td><select onchange="app.majCompte('${c.id}', 'statut', this.value)">${[['en_attente', 'En attente'], ['valide', 'Validé'], ['refuse', 'Refusé']]
+          .map(([k, v]) => `<option value="${k}" ${c.statut === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+        <td><select onchange="app.majCompte('${c.id}', 'role', this.value)">${[['organisateur', 'Organisateur'], ['admin', 'Admin']]
+          .map(([k, v]) => `<option value="${k}" ${c.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+      </tr>`).join('')}</table></div>`;
+  } else if (o === 'parametres') {
+    const param = cle => (etat.parametres || []).find(x => x.cle === cle)?.valeur || '';
+    corps = `<div class="carte" style="max-width:560px">
+      <h3 style="margin-top:0">Demandes de concours</h3>
+      <div class="champ"><label>Responsable de la SCMCA qui reçoit les demandes</label>
+        <input id="p-email-scmca" type="email" value="${esc(param('email_scmca'))}"></div>
+      <div class="champ" style="margin-top:10px"><label>Copie cachée de suivi (maintenance du site)</label>
+        <input id="p-email-copie" type="email" value="${esc(param('email_copie'))}">
+        <span class="sous">Reçoit une copie invisible de chaque demande envoyée, pour vérifier que tout fonctionne. Laisser vide pour désactiver.</span></div>
+      <div class="actions"><button onclick="app.enregistrerParametres()">Enregistrer</button></div>
+    </div>`;
+  } else {
+    corps = editeurListe(o === 'epreuves' ? 'familles' : o) + (o === 'epreuves' ? editeurListe('niveaux') : '');
+  }
+  return `<h2>Administration</h2>${blocMessage()}
+    <div class="onglets">${onglet('comptes', 'Comptes')}${onglet('epreuves', 'Épreuves')}${onglet('championnats', 'Championnats')}${onglet('juges', 'Juges')}${onglet('parametres', 'Paramètres')}</div>
+    ${corps}`;
+}
+
+// ---------- rendu ----------
+async function rendre() {
+  menu();
+  const h = location.hash || '#calendrier';
+  let html;
+  if (h === '#connexion' || h === '#inscription' || h === '#oubli') html = vueConnexion(h.slice(1));
+  else if (h === '#nouveau-mdp') html = vueNouveauMdp();
+  else if (h === '#fiche') html = vueFiche();
+  else if (h === '#mes-concours') html = vueMesConcours();
+  else if (h.startsWith('#concours/')) html = vueFormConcours(h.slice(10));
+  else if (h === '#admin') {
+    if (estAdmin() && etat.ongletAdmin === 'comptes' && !etat.comptes) await chargerComptes();
+    html = vueAdmin();
+  }
+  else if (h === '#mois') html = vueCalendrier(true);
+  else if (h === '#mentions') html = vueMentions();
+  else if (h.startsWith('#decision/')) {
+    const [, jeton, choix] = h.split('/');
+    if (etat.decision?.jeton !== jeton) await chargerDecision(jeton);
+    html = vueDecision(jeton, choix);
+  }
+  else html = vueCalendrier();
+  document.getElementById('vue').classList.toggle('large', h === '#mois');
+  const accueil = h === '#calendrier';
+  const bandeau = accueil ? bandeauAccueil() : '';
+  if (bandeau !== etat.dernierBandeau) { document.getElementById('bandeau').innerHTML = bandeau; etat.dernierBandeau = bandeau; }
+  if (html !== '') document.getElementById('vue').innerHTML = html;
+}
+async function chargerComptes() {
+  const { data, error } = await sb.from('organisateurs').select('*').order('created_at', { ascending: false });
+  if (error) message('err', traduireErreur(error)); else etat.comptes = data;
+}
+async function action(fn) {
+  etat.message = null;
+  try { await fn(); } catch (e) { message('err', traduireErreur(e)); }
+  await rendre();
+  window.scrollTo(0, 0);
+}
+
+// ---------- actions ----------
+window.app = {
+  filtre(k, v) { etat.filtres[k] = v; if (k === 'famille') etat.filtres.niveau = ''; rendre(); },
+  mois(delta) {
+    const m = etat.moisAffiche;
+    etat.moisAffiche = delta === 0 ? debutMois(new Date()) : new Date(m.getFullYear(), m.getMonth() + delta, 1);
+    rendre();
+  },
+  detail(id) {
+    const c = etat.concours.find(x => x.id === id); if (!c) return;
+    document.getElementById('fenetre-contenu').innerHTML = detailHtml(c);
+    document.getElementById('fenetre').classList.add('visible');
+  },
+  fermer() { document.getElementById('fenetre').classList.remove('visible'); },
+
+  connexion: () => action(async () => {
+    const { error } = await sb.auth.signInWithPassword({ email: valeur('c-email'), password: document.getElementById('c-mdp').value });
+    if (error) throw error;
+    location.hash = '#fiche';
+  }),
+  inscription: () => action(async () => {
+    const club = valeur('i-club'), email = valeur('i-email'), mdp = document.getElementById('i-mdp').value;
+    if (!club) throw new Error('Indique le nom du club.');
+    if (mdp.length < 8) throw new Error('Le mot de passe doit faire au moins 8 caractères.');
+    const { error } = await sb.auth.signUp({ email, password: mdp,
+      options: { data: { nom_club: club }, emailRedirectTo: location.origin + location.pathname } });
+    if (error) throw error;
+    message('ok', 'Compte créé ! Clique sur le lien de confirmation recu par mail, puis connecte-toi.');
+    location.hash = '#connexion';
+  }),
+  oubli: () => action(async () => {
+    const { error } = await sb.auth.resetPasswordForEmail(valeur('o-email'), { redirectTo: location.origin + location.pathname });
+    if (error) throw error;
+    message('ok', 'Si un compte existe avec cet email, un lien vient de t\'être envoyé.');
+  }),
+  nouveauMdp: () => action(async () => {
+    const mdp = document.getElementById('n-mdp').value;
+    if (mdp.length < 8) throw new Error('Le mot de passe doit faire au moins 8 caractères.');
+    const { error } = await sb.auth.updateUser({ password: mdp });
+    if (error) throw error;
+    message('ok', 'Mot de passe modifié.');
+    location.hash = '#fiche';
+  }),
+  deconnexion: async () => { await sb.auth.signOut(); location.hash = '#calendrier'; },
+
+  enregistrerFiche: () => action(async () => {
+    if (!valeur('f-club')) throw new Error('Le nom du club est obligatoire.');
+    const maj = {
+      nom_club: valeur('f-club'), responsable: ouNull(valeur('f-resp')), email: ouNull(valeur('f-email')),
+      telephone: ouNull(valeur('f-tel')), region: ouNull(valeur('f-region')), departement: ouNull(valeur('f-dep')),
+      commune_habituelle: ouNull(valeur('f-commune')), adresse_habituelle: ouNull(valeur('f-adresse')),
+      site_web: ouNull(valeur('f-site')), epreuves_proposees: cochees('f-niv'),
+    };
+    const { error } = await sb.from('organisateurs').update(maj).eq('id', etat.session.user.id);
+    if (error) throw error;
+    await chargerProfil();
+    message('ok', 'Fiche enregistrée.');
+  }),
+
+  enregistrerConcours: (id) => action(async () => {
+    const d = {
+      titre: ouNull(valeur('k-titre')), date_debut: valeur('k-debut'), date_fin: ouNull(valeur('k-fin')),
+      commune: valeur('k-commune'), departement: ouNull(valeur('k-dep')), region: ouNull(valeur('k-region')),
+      adresse: ouNull(valeur('k-adresse')), niveaux: cochees('k-niv'), juges: cochees('k-juge'),
+      juge_autre: ouNull(valeur('k-juge-autre')), championnats: cochees('k-champ'),
+      inscription_ouverture: ouNull(valeur('k-ouv')), inscription_cloture: ouNull(valeur('k-clo')),
+      places: valeur('k-places') === '' ? null : Number(valeur('k-places')),
+      inscription_lien: ouNull(valeur('k-lien')), contact: ouNull(valeur('k-contact')),
+      statut: valeur('k-statut'), remarques: ouNull(valeur('k-rem')),
+    };
+    if (!d.date_debut || !d.commune) throw new Error('La date de début et la commune sont obligatoires.');
+    if (d.date_fin && d.date_fin < d.date_debut) throw new Error('La date de fin est avant la date de début.');
+    if (d.inscription_ouverture && d.inscription_cloture && d.inscription_cloture < d.inscription_ouverture)
+      throw new Error("La clôture des inscriptions est avant l'ouverture.");
+    if (!d.niveaux.length) throw new Error('Coche au moins une épreuve.');
+    const ancien = etat.concours.find(x => String(x.id) === String(id));
+    if (d.statut === 'confirme' && ancien?.statut !== 'confirme'
+        && !confirm('Valider ce concours à la place de la SCMCA ? Il sera alors visible sur le calendrier public.')) return;
+    const req = id === 'nouveau' ? sb.from('concours').insert(d) : sb.from('concours').update(d).eq('id', Number(id));
+    const { error } = await req;
+    if (error) throw error;
+    await chargerConcours();
+    message('ok', id === 'nouveau' && d.statut === 'provisoire'
+      ? 'Concours enregistré en provisoire. Étape suivante : clique sur « Envoyer la demande à la SCMCA ».'
+      : 'Concours enregistré.');
+    location.hash = '#mes-concours';
+  }),
+  dupliquer(id) {
+    const c = etat.concours.find(x => x.id === id); if (!c) return;
+    const { id: _i, organisateur_id, organisateur, created_at, updated_at, ...copie } = c;
+    etat.modele = { ...copie, date_debut: '', date_fin: '', inscription_ouverture: '', inscription_cloture: '', statut: 'provisoire', demande_envoyee_le: null };
+    location.hash = '#concours/nouveau';
+  },
+  supprimerConcours: (id) => {
+    if (!confirm('Supprimer définitivement ce concours ?')) return;
+    action(async () => {
+      const { error } = await sb.from('concours').delete().eq('id', id);
+      if (error) throw error;
+      await chargerConcours();
+      message('ok', 'Concours supprimé.');
+    });
+  },
+  basculerTous() { etat.tousConcours = !etat.tousConcours; rendre(); },
+  decider: (jeton, decision) => {
+    const raison = decision === 'refuser' ? valeur('d-raison') : null;
+    if (decision === 'refuser' && !raison && !confirm('Refuser sans indiquer de motif ?')) return;
+    action(async () => {
+      const { error } = await sb.rpc('decider_demande', { p_jeton: jeton, p_decision: decision, p_raison: raison });
+      if (error) throw error;
+      await chargerDecision(jeton);
+      message('ok', decision === 'valider' ? 'Merci, la demande est validée.' : 'La demande est refusée, l\'organisateur va être prévenu.');
+    });
+  },
+  envoyerDemande: (id) => {
+    const c = etat.concours.find(x => x.id === id); if (!c) return;
+    if (!confirm(`Envoyer la demande pour le concours de ${c.commune} (${fmtPeriode(c)}) à la SCMCA ? Tu recevras un accusé de réception par mail. La SCMCA pourra valider en un clic depuis le mail, et tu seras prévenu de sa décision.`)) return;
+    action(async () => {
+      const { error } = await sb.rpc('envoyer_demande_scmca', { p_id: id });
+      if (error) throw error;
+      await chargerConcours();
+      message('ok', 'Demande envoyée à la SCMCA. Tu as reçu un accusé de réception par mail, et tu seras prévenu de sa décision.');
+    });
+  },
+  changerStatut: (id, statut) => {
+    const c = etat.concours.find(x => x.id === id); if (!c) return;
+    const quoi = `le concours de ${c.commune} (${fmtPeriode(c)})`;
+    const question = statut === 'confirme'
+      ? `Valider ${quoi} à la place de la SCMCA ? Il sera aussitôt visible sur le calendrier public (l'organisateur n'est pas prévenu automatiquement).`
+      : `Annuler ${quoi} ? Il restera affiché, barré, pour prévenir les concurrents. Pense aussi à prévenir la SCMCA.`;
+    if (!confirm(question)) return;
+    action(async () => {
+      const { error } = await sb.from('concours').update({ statut }).eq('id', id);
+      if (error) throw error;
+      await chargerConcours();
+      message('ok', statut === 'confirme' ? 'Concours validé : il est maintenant sur le calendrier public.' : 'Concours annulé.');
+    });
+  },
+  // la date de fin ne peut pas etre avant la date de debut
+  datesLiees(idDebut, idFin) {
+    const d = document.getElementById(idDebut), f = document.getElementById(idFin);
+    if (!d || !f) return;
+    f.min = d.value || '';
+    if (d.value && f.value && f.value < d.value) f.value = d.value;
+  },
+  // si la date de fin est vide, le calendrier s'ouvre sur la date de debut
+  ouvrirApres(idDebut, idFin) {
+    const d = document.getElementById(idDebut), f = document.getElementById(idFin);
+    if (d && f && d.value && !f.value) f.value = d.value;
+  },
+  verifierConflits(id) {
+    const el = document.getElementById('conflits');
+    if (el) el.innerHTML = htmlConflits(valeur('k-debut'), valeur('k-fin'), id);
+  },
+  enregistrerParametres: () => action(async () => {
+    const email = valeur('p-email-scmca'), copie = valeur('p-email-copie');
+    const ok = e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
+    if (!ok(email)) throw new Error('Adresse du responsable SCMCA invalide.');
+    if (copie && !ok(copie)) throw new Error('Adresse de copie invalide.');
+    const { error } = await sb.from('parametres').upsert([{ cle: 'email_scmca', valeur: email }, { cle: 'email_copie', valeur: copie || null }]);
+    if (error) throw error;
+    const { data } = await sb.from('parametres').select('*');
+    etat.parametres = data;
+    message('ok', 'Paramètres enregistrés.');
+  }),
+
+  ongletAdmin: (o) => action(async () => {
+    etat.ongletAdmin = o;
+    if (o === 'comptes') await chargerComptes();
+    if (o === 'parametres') {
+      const { data, error } = await sb.from('parametres').select('*');
+      if (error) throw error;
+      etat.parametres = data;
+    }
+  }),
+  majCompte: (id, champ, val) => action(async () => {
+    const { error } = await sb.from('organisateurs').update({ [champ]: val }).eq('id', id);
+    if (error) throw error;
+    await chargerComptes();
+    if (id === etat.session.user.id) await chargerProfil();
+    message('ok', 'Compte mis à jour.');
+  }),
+  majLigne: (table, id) => action(async () => {
+    const { error } = await sb.from(table).update(lireLigne(table, id)).eq('id', id);
+    if (error) throw error;
+    await chargerReferences();
+    message('ok', 'Enregistré.');
+  }),
+  ajoutLigne: (table) => action(async () => {
+    const d = lireLigne(table, 'nouveau');
+    if (!d.nom) throw new Error('Le nom est obligatoire.');
+    const { error } = await sb.from(table).insert(d);
+    if (error) throw error;
+    await chargerReferences();
+    message('ok', 'Ajouté.');
+  }),
+  supprLigne: (table, id) => {
+    if (!confirm('Supprimer cet élément ? (Les concours qui l\'utilisent ne l\'afficheront plus.)')) return;
+    action(async () => {
+      const { error } = await sb.from(table).delete().eq('id', id);
+      if (error) throw error;
+      await chargerReferences();
+      message('ok', 'Supprimé.');
+    });
+  },
+};
+function lireLigne(table, id) {
+  const d = {};
+  for (const [nom, , type] of CONFIG_LISTES[table].champs) {
+    const el = document.getElementById(`l-${table}-${id}-${nom}`);
+    if (type === 'checkbox') d[nom] = el.checked;
+    else if (type === 'number' || type === 'famille') d[nom] = Number(el.value) || 0;
+    else d[nom] = el.value.trim() || null;
+  }
+  return d;
+}
+
+// ---------- demarrage ----------
+window.addEventListener('hashchange', () => {
+  app.fermer();
+  if (etat.message?.page && etat.message.page !== location.hash) etat.message = null;
+  rendre();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') app.fermer(); });
+
+sb.auth.onAuthStateChange((evenement, session) => {
+  // setTimeout : ne pas appeler Supabase directement dans ce rappel
+  setTimeout(async () => {
+    etat.session = session;
+    etat.comptes = null;
+    if (evenement === 'PASSWORD_RECOVERY') location.hash = '#nouveau-mdp';
+    try { await chargerProfil(); await chargerConcours(); } catch (e) { message('err', traduireErreur(e)); }
+    rendre();
+  }, 0);
+});
+
+(async () => {
+  if (SUPABASE_URL.includes('VOTRE-PROJET')) {
+    document.getElementById('vue').innerHTML = '<div class="msg err">Configuration manquante : renseigne SUPABASE_URL et SUPABASE_KEY en haut du script (voir le guide de mise en ligne).</div>';
+    return;
+  }
+  try {
+    const { data } = await sb.auth.getSession();
+    etat.session = data.session;
+    await Promise.all([chargerReferences(), chargerConcours(), chargerProfil()]);
+  } catch (e) { message('err', 'Impossible de charger les données : ' + traduireErreur(e)); }
+  rendre();
+})();
+</script>
+</body>
+</html>
