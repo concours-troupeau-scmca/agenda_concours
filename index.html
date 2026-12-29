@@ -571,12 +571,13 @@ function concoursFiltresSansDate(c) {
   etat.filtres.passes = sauv;
   return ok;
 }
-// Lien par defaut vers le calendrier du site CUN, quand le concours n'a pas d'adresse web valide.
-// Choisi selon les epreuves : Inter-races SCC (annee du concours), FCI style traditionnel (TS) ou collecting (CS).
-// Les autres types (Continental, Border, FSDS, Tests) n'ont pas de lien par defaut.
+// Lien d'inscription, choisi selon les epreuves du concours :
+// Inter-races SCC et FCI -> calendrier du site CUN Troupeau ; Special Border -> site de l'AFBC.
+// Les autres types (Continental, FSDS, Tests) n'ont pas de lien.
 const CUN_IR = 'https://cuntroupeau.fr/MesPHP/affiche_calendrier_IR2025.php?annee=';
 const CUN_FCI_TS = 'https://cuntroupeau.fr/MesPHP/affiche_calendrier_FC.php';
 const CUN_FCI_CS = 'https://cuntroupeau.fr/MesPHP/affiche_calendrier_FCI_Collecting.php';
+const AFBC = 'https://www.assoafbc.fr/concours/prochains';
 function lienCun(c) {
   const nivs = (c.niveaux || []).map(niveau).filter(Boolean);
   const fam = n => (famille(n.famille_id) || {}).nom || '';
@@ -584,6 +585,7 @@ function lienCun(c) {
   const fci = nivs.filter(n => fam(n) === 'FCI');
   if (fci.some(n => !/\bCS\b/.test(n.nom))) return CUN_FCI_TS;   // TS et NHAT
   if (fci.length) return CUN_FCI_CS;
+  if (nivs.some(n => fam(n).startsWith('Special Border'))) return AFBC;
   return null;
 }
 // Transforme un texte saisi en adresse web utilisable, ou null si ce n'en est pas une
@@ -608,10 +610,7 @@ function detailHtml(c) {
     ['Contact', c.contact],
     ['Remarques', c.remarques],
   ].filter(([, v]) => v !== null && v !== undefined && v !== '');
-  // si le champ contient une adresse web : bouton ; sinon : lien par defaut (s'il existe) et le texte saisi en information
-  const url = adresseWeb(c.inscription_lien) || lienCun(c);
-  const texteInscription = c.inscription_lien && !adresseWeb(c.inscription_lien) ? c.inscription_lien : '';
-  if (texteInscription) lignes.push(['Inscriptions', texteInscription]);
+  const url = lienCun(c);
   const lien = url ? `<p><a class="bouton" href="${esc(url)}" target="_blank" rel="noopener">S'inscrire / plus d'infos</a></p>` : '';
   const orga = [o.nom_club, o.responsable, o.telephone, o.email].filter(Boolean).map(esc).join(' - ');
   return `<button class="fermer secondaire petit" onclick="app.fermer()">Fermer</button>
@@ -840,7 +839,6 @@ function vueFormConcours(id) {
       ${ch('k-ouv', 'Ouverture des inscriptions', c.inscription_ouverture, 'date', false, `oninput="app.datesLiees('k-ouv', 'k-clo')"`)}
       ${ch('k-clo', 'Clôture des inscriptions', c.inscription_cloture, 'date', false, `min="${esc(c.inscription_ouverture || '')}" onfocus="app.ouvrirApres('k-ouv', 'k-clo')" onclick="app.ouvrirApres('k-ouv', 'k-clo')"`)}
       ${ch('k-places', 'Nombre de places', c.places, 'number', false, 'min="0"')}
-      ${ch('k-lien', "Lien d'inscription (adresse web, ex : www.monclub.fr/inscription - vide : calendrier du site CUN)", c.inscription_lien, 'text')}
       ${ch('k-contact', 'Contact', c.contact, 'text', true)}
     </div>
     <h3>Statut et remarques</h3>
@@ -1045,7 +1043,7 @@ window.app = {
       juge_autre: ouNull(valeur('k-juge-autre')), championnats: cochees('k-champ'),
       inscription_ouverture: ouNull(valeur('k-ouv')), inscription_cloture: ouNull(valeur('k-clo')),
       places: valeur('k-places') === '' ? null : Number(valeur('k-places')),
-      inscription_lien: ouNull(valeur('k-lien')), contact: ouNull(valeur('k-contact')),
+      contact: ouNull(valeur('k-contact')),
       statut: valeur('k-statut'), remarques: ouNull(valeur('k-rem')),
     };
     if (!d.date_debut || !d.commune) throw new Error('La date de début et la commune sont obligatoires.');
@@ -1093,12 +1091,12 @@ window.app = {
   },
   envoyerDemande: (id) => {
     const c = etat.concours.find(x => x.id === id); if (!c) return;
-    if (!confirm(`Envoyer la demande pour le concours de ${c.commune} (${fmtPeriode(c)}) à la SCMCA ? Tu recevras une copie. La SCMCA pourra valider en un clic depuis le mail, et tu seras prévenu de sa décision.`)) return;
+    if (!confirm(`Envoyer la demande pour le concours de ${c.commune} (${fmtPeriode(c)}) à la SCMCA ? Tu recevras un accusé de réception par mail. La SCMCA pourra valider en un clic depuis le mail, et tu seras prévenu de sa décision.`)) return;
     action(async () => {
       const { error } = await sb.rpc('envoyer_demande_scmca', { p_id: id });
       if (error) throw error;
       await chargerConcours();
-      message('ok', 'Demande envoyée à la SCMCA. Tu as reçu une copie par mail, et tu seras prévenu de sa décision.');
+      message('ok', 'Demande envoyée à la SCMCA. Tu as reçu un accusé de réception par mail, et tu seras prévenu de sa décision.');
     });
   },
   changerStatut: (id, statut) => {
