@@ -99,6 +99,10 @@
   .b-provisoire { background: #e3ecf5; color: var(--bleu); }
   .suivi { margin-top: 8px; font-size: .88rem; padding: 6px 10px; border-radius: 6px; background: #fdf0dc; color: #7a4a10; }
   .suivi.ok { background: #dff1e1; color: #1f6b2c; }
+  .suivi.refus { background: #f6dedb; color: var(--rouge); }
+  .decision dl { margin: 12px 0; }
+  .decision .gros { font-size: 1.05rem; padding: 12px 22px; }
+  .decision textarea { min-height: 90px; }
   .conflits { margin-top: 10px; }
   .conflits ul { margin: 6px 0 0; padding-left: 18px; }
   .b-champ { background: #f3e6f7; color: #6b2c84; }
@@ -223,7 +227,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 const REGIONS = ['Auvergne-Rhône-Alpes', 'Bourgogne-Franche-Comté', 'Bretagne', 'Centre-Val de Loire',
   'Corse', 'Grand Est', 'Hauts-de-France', 'Île-de-France', 'Normandie', 'Nouvelle-Aquitaine',
   'Occitanie', 'Pays de la Loire', "Provence-Alpes-Côte d'Azur", 'Hors France'];
-const STATUTS = { provisoire: 'Provisoire (demande en cours)', confirme: 'Validé SCMCA', annule: 'Annulé' };
+const STATUTS = { provisoire: 'Provisoire (demande en cours)', confirme: 'Validé SCMCA', annule: 'Annulé', refuse: 'Refusé par la SCMCA' };
 
 const etat = {
   session: null, profil: null,
@@ -281,6 +285,7 @@ function titreConcours(c) {
 }
 function badgeInscription(c) {
   if (c.statut === 'annule') return '<span class="badge b-annule">Annulé</span>';
+  if (c.statut === 'refuse') return '<span class="badge b-annule">Refusé par la SCMCA</span>';
   const t = aujourdhui();
   if (c.date_debut < t) return '';
   if (c.inscription_ouverture && t < c.inscription_ouverture)
@@ -332,9 +337,12 @@ async function chargerReferences() {
   for (const r of [f, n, c, j]) if (r.error) throw r.error;
   etat.familles = f.data; etat.niveaux = n.data; etat.championnats = c.data; etat.juges = j.data;
 }
+const COLONNES_CONCOURS = 'id, organisateur_id, titre, date_debut, date_fin, commune, departement, region, adresse, '
+  + 'niveaux, juges, juge_autre, championnats, inscription_ouverture, inscription_cloture, inscription_lien, contact, '
+  + 'places, statut, remarques, created_at, updated_at, demande_envoyee_le, decision_le, decision_raison';
 async function chargerConcours() {
   const { data, error } = await sb.from('concours')
-    .select('*, organisateur:organisateurs(nom_club, responsable, email, telephone, site_web)')
+    .select(COLONNES_CONCOURS + ', organisateur:organisateurs(nom_club, responsable, email, telephone, site_web)')
     .order('date_debut');
   if (error) throw error;
   etat.concours = data;
@@ -380,6 +388,7 @@ function menu() {
 function concoursFiltres() {
   const f = etat.filtres, t = aujourdhui();
   return etat.concours.filter(c => {
+    if (c.statut === 'refuse') return false;
     if (!f.passes && (c.date_fin || c.date_debut) < t) return false;
     if (f.niveau && !(c.niveaux || []).includes(Number(f.niveau))) return false;
     if (f.famille && !(c.niveaux || []).some(id => niveau(id)?.famille_id === Number(f.famille))) return false;
@@ -409,7 +418,7 @@ function bandeauAccueil() {
 }
 function blocAVenir() {
   const t = aujourdhui();
-  const prochains = etat.concours.filter(c => c.statut !== 'annule' && (c.date_fin || c.date_debut) >= t).slice(0, 3);
+  const prochains = etat.concours.filter(c => c.statut !== 'annule' && c.statut !== 'refuse' && (c.date_fin || c.date_debut) >= t).slice(0, 3);
   if (!prochains.length) return '';
   return `<div class="section-titre"><h2>Prochains concours</h2></div>
     <div class="a-venir">${prochains.map(c => `<div class="carte" onclick="app.detail(${c.id})">
@@ -443,20 +452,32 @@ function carteConcours(c, avecActions = false) {
   const d = versDate(c.date_debut);
   const tags = (c.niveaux || []).map(id => niveau(id)).filter(Boolean)
     .map(n => `<span class="tag">${esc(n.nom)}</span>`).join('');
-  const suivi = !avecActions ? '' : c.statut === 'provisoire'
-    ? `<div class="suivi">${c.demande_envoyee_le
-        ? `Demande envoyée à la SCMCA le ${esc(new Date(c.demande_envoyee_le).toLocaleDateString('fr-FR'))}. Quand tu reçois la validation par mail, clique sur « Valider le concours ».`
-        : '<strong>Demande pas encore envoyée à la SCMCA.</strong>'}</div>`
-    : c.statut === 'confirme' ? '<div class="suivi ok">Validé par la SCMCA : visible sur le calendrier public.</div>' : '';
+  const le = d => esc(new Date(d).toLocaleDateString('fr-FR'));
+  let suivi = '';
+  if (avecActions) {
+    if (c.statut === 'provisoire' && !c.demande_envoyee_le)
+      suivi = '<div class="suivi"><strong>Demande pas encore envoyée à la SCMCA.</strong></div>';
+    else if (c.statut === 'provisoire')
+      suivi = `<div class="suivi">Demande envoyée à la SCMCA le ${le(c.demande_envoyee_le)}. En attente de sa décision : tu seras prévenu par mail.</div>`;
+    else if (c.statut === 'confirme')
+      suivi = `<div class="suivi ok">Validé par la SCMCA${c.decision_le ? ' le ' + le(c.decision_le) : ''} : visible sur le calendrier public.</div>`;
+    else if (c.statut === 'refuse')
+      suivi = `<div class="suivi refus">Refusé par la SCMCA${c.decision_le ? ' le ' + le(c.decision_le) : ''}.${c.decision_raison ? ' Motif : ' + esc(c.decision_raison) + '.' : ''} Tu peux modifier le concours puis renvoyer la demande.</div>`;
+  }
+  const btn = (cls, js, txt) => `<button class="petit ${cls}" onclick="event.stopPropagation(); ${js}">${txt}</button>`;
   let boutonDemande = '';
   if (c.statut === 'provisoire' && !c.demande_envoyee_le)
-    boutonDemande = `<button class="petit" onclick="event.stopPropagation(); app.envoyerDemande(${c.id})">Envoyer la demande à la SCMCA</button>`;
+    boutonDemande = btn('', `app.envoyerDemande(${c.id})`, 'Envoyer la demande à la SCMCA');
   if (c.statut === 'provisoire' && c.demande_envoyee_le)
-    boutonDemande = `<button class="petit valider" onclick="event.stopPropagation(); app.changerStatut(${c.id}, 'confirme')">Valider le concours</button>
-      <button class="petit danger" onclick="event.stopPropagation(); app.changerStatut(${c.id}, 'annule')">Annuler le concours</button>
-      <button class="petit secondaire" onclick="event.stopPropagation(); app.envoyerDemande(${c.id})">Renvoyer la demande</button>`;
+    boutonDemande = btn('secondaire', `app.envoyerDemande(${c.id})`, 'Renvoyer la demande')
+      + btn('danger', `app.changerStatut(${c.id}, 'annule')`, 'Annuler le concours');
+  if (c.statut === 'refuse')
+    boutonDemande = btn('', `app.envoyerDemande(${c.id})`, 'Renvoyer la demande');
   if (c.statut === 'confirme')
-    boutonDemande = `<button class="petit danger" onclick="event.stopPropagation(); app.changerStatut(${c.id}, 'annule')">Annuler le concours</button>`;
+    boutonDemande = btn('danger', `app.changerStatut(${c.id}, 'annule')`, 'Annuler le concours');
+  // les admins du site peuvent valider a la place de la SCMCA en cas de besoin
+  if (estAdmin() && c.statut === 'provisoire')
+    boutonDemande = btn('valider', `app.changerStatut(${c.id}, 'confirme')`, 'Valider (admin)') + boutonDemande;
   const actions = avecActions ? `${suivi}<div class="actions">
       ${boutonDemande}
       <button class="petit secondaire" onclick="event.stopPropagation(); location.hash='#concours/${c.id}'">Modifier</button>
@@ -550,6 +571,28 @@ function concoursFiltresSansDate(c) {
   etat.filtres.passes = sauv;
   return ok;
 }
+// Lien par defaut vers le calendrier du site CUN, quand le concours n'a pas d'adresse web valide.
+// Choisi selon les epreuves : Inter-races SCC (annee du concours), FCI style traditionnel (TS) ou collecting (CS).
+// Les autres types (Continental, Border, FSDS, Tests) n'ont pas de lien par defaut.
+const CUN_IR = 'https://cuntroupeau.fr/MesPHP/affiche_calendrier_IR2025.php?annee=';
+const CUN_FCI_TS = 'https://cuntroupeau.fr/MesPHP/affiche_calendrier_FC.php';
+const CUN_FCI_CS = 'https://cuntroupeau.fr/MesPHP/affiche_calendrier_FCI_Collecting.php';
+function lienCun(c) {
+  const nivs = (c.niveaux || []).map(niveau).filter(Boolean);
+  const fam = n => (famille(n.famille_id) || {}).nom || '';
+  if (nivs.some(n => fam(n).startsWith('Inter-races'))) return CUN_IR + String(c.date_debut || '').slice(0, 4);
+  const fci = nivs.filter(n => fam(n) === 'FCI');
+  if (fci.some(n => !/\bCS\b/.test(n.nom))) return CUN_FCI_TS;   // TS et NHAT
+  if (fci.length) return CUN_FCI_CS;
+  return null;
+}
+// Transforme un texte saisi en adresse web utilisable, ou null si ce n'en est pas une
+function adresseWeb(v) {
+  const t = String(v || '').trim();
+  if (/^https?:\/\/\S+$/i.test(t)) return t;
+  if (/^www\.\S+$/i.test(t) || /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(t)) return 'https://' + t;
+  return null;
+}
 function detailHtml(c) {
   const o = c.organisateur || {};
   const lignes = [
@@ -565,14 +608,18 @@ function detailHtml(c) {
     ['Contact', c.contact],
     ['Remarques', c.remarques],
   ].filter(([, v]) => v !== null && v !== undefined && v !== '');
-  const lien = c.inscription_lien ? `<p><a class="bouton" href="${esc(c.inscription_lien)}" target="_blank" rel="noopener">S'inscrire / plus d'infos</a></p>` : '';
+  // si le champ contient une adresse web : bouton ; sinon : lien par defaut (s'il existe) et le texte saisi en information
+  const url = adresseWeb(c.inscription_lien) || lienCun(c);
+  const texteInscription = c.inscription_lien && !adresseWeb(c.inscription_lien) ? c.inscription_lien : '';
+  if (texteInscription) lignes.push(['Inscriptions', texteInscription]);
+  const lien = url ? `<p><a class="bouton" href="${esc(url)}" target="_blank" rel="noopener">S'inscrire / plus d'infos</a></p>` : '';
   const orga = [o.nom_club, o.responsable, o.telephone, o.email].filter(Boolean).map(esc).join(' - ');
   return `<button class="fermer secondaire petit" onclick="app.fermer()">Fermer</button>
     <h2 style="padding-right:70px">${esc(titreConcours(c))}</h2>
     <div class="tags">${badgesConcours(c)}</div>
     <dl>${lignes.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
     ${lien}
-    ${orga ? `<h3>Organisateur</h3><p>${orga}${o.site_web ? ` - <a href="${esc(o.site_web)}" target="_blank" rel="noopener">site</a>` : ''}</p>` : ''}`;
+    ${orga ? `<h3>Organisateur</h3><p>${orga}${adresseWeb(o.site_web) ? ` - <a href="${esc(adresseWeb(o.site_web))}" target="_blank" rel="noopener">site</a>` : ''}</p>` : ''}`;
 }
 
 // ---------- vue : mentions legales ----------
@@ -606,6 +653,56 @@ function vueMentions() {
 
   <p class="sous">Dernière mise à jour : novembre 2026.</p>
   </div>`;
+}
+
+// ---------- vue : decision de la SCMCA (lien recu par mail) ----------
+async function chargerDecision(jeton) {
+  etat.decision = { jeton, data: null, erreur: null };
+  if (!/^[0-9a-f-]{36}$/i.test(jeton || '')) { etat.decision.erreur = 'Lien invalide.'; return; }
+  const { data, error } = await sb.rpc('demande_par_jeton', { p_jeton: jeton });
+  if (error) etat.decision.erreur = traduireErreur(error);
+  else if (!data) etat.decision.erreur = "Ce lien n'est plus valable. La demande a peut-être été renvoyée par l'organisateur : utilisez le lien du mail le plus récent.";
+  else etat.decision.data = data;
+}
+function vueDecision(jeton, choix) {
+  const lienAgenda = `<p><a href="#mois">Voir l'agenda des concours</a></p>`;
+  const dc = etat.decision || {};
+  if (dc.erreur) return `<div class="carte decision" style="max-width:720px"><h2>Demande de concours</h2>${blocMessage()}<div class="msg err">${esc(dc.erreur)}</div>${lienAgenda}</div>`;
+  const d = dc.data; if (!d) return '<p class="vide">Chargement...</p>';
+  const periode = fmtPeriode({ date_debut: d.date_debut, date_fin: d.date_fin });
+  const lignes = [
+    ['Club', d.club], ['Dates', periode],
+    ['Lieu', [d.adresse, d.commune, d.departement].filter(Boolean).join(', ')],
+    ['Épreuves', d.epreuves], ['Juge(s)', [d.juges, d.juge_autre].filter(Boolean).join(', ')],
+    ['Qualificatif pour', d.championnats], ['Remarques', d.remarques],
+    ['Contact', [d.responsable, d.telephone, d.email].filter(Boolean).join(' - ')],
+  ].filter(([, v]) => v);
+  const fiche = `<dl>${lignes.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+  const autres = (d.autres || []).length
+    ? `<div class="msg info"><strong>Autres concours prévus à ces dates ou juste à côté :</strong><ul>${d.autres.map(x =>
+        `<li>${esc(fmtPeriode(x))} - ${esc(x.commune)}${x.departement ? ' (' + esc(x.departement) + ')' : ''}${x.club ? ' - ' + esc(x.club) : ''} - ${esc(STATUTS[x.statut] || x.statut)}</li>`).join('')}</ul></div>`
+    : '<div class="msg ok">Aucun autre concours prévu à ces dates.</div>';
+  let zone;
+  if (d.statut !== 'provisoire' || d.decision_le) {
+    zone = d.statut === 'confirme'
+      ? '<div class="msg ok"><strong>Cette demande a été validée.</strong> Le concours est sur le calendrier officiel et l\'organisateur a été prévenu.</div>'
+      : d.statut === 'refuse'
+        ? `<div class="msg err"><strong>Cette demande a été refusée.</strong>${d.decision_raison ? ' Motif : ' + esc(d.decision_raison) : ''} L'organisateur a été prévenu.</div>`
+        : '<div class="msg info">Ce concours a été annulé par l\'organisateur.</div>';
+  } else if (choix === 'refuser') {
+    zone = `<h3>Refuser la demande</h3>
+      <div class="champ"><label>Motif du refus (transmis à l'organisateur)</label><textarea id="d-raison" placeholder="Par exemple : date déjà prise par un autre club"></textarea></div>
+      <div class="actions"><button class="danger gros" onclick="app.decider('${esc(jeton)}', 'refuser')">Confirmer le refus</button>
+      <button class="secondaire" onclick="location.hash='#decision/${esc(jeton)}/valider'">Finalement, valider</button></div>`;
+  } else {
+    zone = `<h3>Valider la demande</h3>
+      <p>En validant, le concours apparaît aussitôt sur le calendrier officiel et l'organisateur est prévenu par mail.</p>
+      <div class="actions"><button class="valider gros" onclick="app.decider('${esc(jeton)}', 'valider')">Confirmer la validation</button>
+      <button class="secondaire" onclick="location.hash='#decision/${esc(jeton)}/refuser'">Refuser plutôt</button></div>`;
+  }
+  return `<div class="carte decision" style="max-width:720px">
+    <h2>Demande de concours : ${esc(d.commune)}</h2>${blocMessage()}
+    ${fiche}${autres}${zone}${lienAgenda}</div>`;
 }
 
 // ---------- vue : connexion ----------
@@ -743,13 +840,15 @@ function vueFormConcours(id) {
       ${ch('k-ouv', 'Ouverture des inscriptions', c.inscription_ouverture, 'date', false, `oninput="app.datesLiees('k-ouv', 'k-clo')"`)}
       ${ch('k-clo', 'Clôture des inscriptions', c.inscription_cloture, 'date', false, `min="${esc(c.inscription_ouverture || '')}" onfocus="app.ouvrirApres('k-ouv', 'k-clo')" onclick="app.ouvrirApres('k-ouv', 'k-clo')"`)}
       ${ch('k-places', 'Nombre de places', c.places, 'number', false, 'min="0"')}
-      ${ch('k-lien', "Lien d'inscription ou d'infos", c.inscription_lien, 'url')}
+      ${ch('k-lien', "Lien d'inscription (adresse web, ex : www.monclub.fr/inscription - vide : calendrier du site CUN)", c.inscription_lien, 'text')}
       ${ch('k-contact', 'Contact', c.contact, 'text', true)}
     </div>
     <h3>Statut et remarques</h3>
     <div class="grille">
-      <div class="champ large" style="max-width:420px"><label>Statut</label><select id="k-statut">${Object.entries(STATUTS).map(([k, v]) =>
-        `<option value="${k}" ${c.statut === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div class="champ large" style="max-width:420px"><label>Statut</label><select id="k-statut">${Object.entries(STATUTS)
+        .filter(([k]) => estAdmin() || k === 'provisoire' || k === 'annule' || k === c.statut)
+        .map(([k, v]) => `<option value="${k}" ${c.statut === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+        ${estAdmin() ? '' : '<span class="sous">La validation est faite par la SCMCA, depuis le mail de demande.</span>'}</div>
       <div class="champ large"><label>Remarques</label><textarea id="k-rem">${esc(c.remarques)}</textarea></div>
     </div>
     <div class="actions">
@@ -764,7 +863,7 @@ function decaler(iso, jours) { const d = versDate(iso); d.setDate(d.getDate() + 
 function htmlConflits(debut, fin, idExclu) {
   if (!debut) return '';
   const a = decaler(debut, -1), b = decaler(fin && fin >= debut ? fin : debut, 1);
-  const proches = etat.concours.filter(x => String(x.id) !== String(idExclu) && x.statut !== 'annule'
+  const proches = etat.concours.filter(x => String(x.id) !== String(idExclu) && x.statut !== 'annule' && x.statut !== 'refuse'
     && x.date_debut <= b && (x.date_fin || x.date_debut) >= a);
   if (!proches.length) return '';
   return `<div class="msg err" style="margin:0"><strong>Attention, d'autres concours sont prévus à ces dates ou juste à côté :</strong><ul>${proches.map(x =>
@@ -856,6 +955,11 @@ async function rendre() {
   }
   else if (h === '#mois') html = vueCalendrier(true);
   else if (h === '#mentions') html = vueMentions();
+  else if (h.startsWith('#decision/')) {
+    const [, jeton, choix] = h.split('/');
+    if (etat.decision?.jeton !== jeton) await chargerDecision(jeton);
+    html = vueDecision(jeton, choix);
+  }
   else html = vueCalendrier();
   document.getElementById('vue').classList.toggle('large', h === '#mois');
   const accueil = h === '#calendrier';
@@ -951,7 +1055,7 @@ window.app = {
     if (!d.niveaux.length) throw new Error('Coche au moins une épreuve.');
     const ancien = etat.concours.find(x => String(x.id) === String(id));
     if (d.statut === 'confirme' && ancien?.statut !== 'confirme'
-        && !confirm('As-tu bien reçu la validation de la SCMCA par mail ? Le concours sera alors visible sur le calendrier public.')) return;
+        && !confirm('Valider ce concours à la place de la SCMCA ? Il sera alors visible sur le calendrier public.')) return;
     const req = id === 'nouveau' ? sb.from('concours').insert(d) : sb.from('concours').update(d).eq('id', Number(id));
     const { error } = await req;
     if (error) throw error;
@@ -977,21 +1081,31 @@ window.app = {
     });
   },
   basculerTous() { etat.tousConcours = !etat.tousConcours; rendre(); },
+  decider: (jeton, decision) => {
+    const raison = decision === 'refuser' ? valeur('d-raison') : null;
+    if (decision === 'refuser' && !raison && !confirm('Refuser sans indiquer de motif ?')) return;
+    action(async () => {
+      const { error } = await sb.rpc('decider_demande', { p_jeton: jeton, p_decision: decision, p_raison: raison });
+      if (error) throw error;
+      await chargerDecision(jeton);
+      message('ok', decision === 'valider' ? 'Merci, la demande est validée.' : 'La demande est refusée, l\'organisateur va être prévenu.');
+    });
+  },
   envoyerDemande: (id) => {
     const c = etat.concours.find(x => x.id === id); if (!c) return;
-    if (!confirm(`Envoyer la demande pour le concours de ${c.commune} (${fmtPeriode(c)}) à la SCMCA ? Tu recevras une copie, et la réponse de la SCMCA arrivera directement dans ta boîte mail.`)) return;
+    if (!confirm(`Envoyer la demande pour le concours de ${c.commune} (${fmtPeriode(c)}) à la SCMCA ? Tu recevras une copie. La SCMCA pourra valider en un clic depuis le mail, et tu seras prévenu de sa décision.`)) return;
     action(async () => {
       const { error } = await sb.rpc('envoyer_demande_scmca', { p_id: id });
       if (error) throw error;
       await chargerConcours();
-      message('ok', 'Demande envoyée à la SCMCA. Tu as reçu une copie par mail.');
+      message('ok', 'Demande envoyée à la SCMCA. Tu as reçu une copie par mail, et tu seras prévenu de sa décision.');
     });
   },
   changerStatut: (id, statut) => {
     const c = etat.concours.find(x => x.id === id); if (!c) return;
     const quoi = `le concours de ${c.commune} (${fmtPeriode(c)})`;
     const question = statut === 'confirme'
-      ? `As-tu bien reçu la validation de la SCMCA par mail pour ${quoi} ? Il sera alors visible sur le calendrier public.`
+      ? `Valider ${quoi} à la place de la SCMCA ? Il sera aussitôt visible sur le calendrier public (l'organisateur n'est pas prévenu automatiquement).`
       : `Annuler ${quoi} ? Il restera affiché, barré, pour prévenir les concurrents. Pense aussi à prévenir la SCMCA.`;
     if (!confirm(question)) return;
     action(async () => {
