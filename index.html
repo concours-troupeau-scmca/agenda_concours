@@ -278,8 +278,25 @@ function nomsJuges(c) {
 function nomsChamp(c) {
   return (c.championnats || []).map(id => etat.championnats.find(x => x.id === id)?.nom).filter(Boolean);
 }
+// Types de concours : code enregistre en base -> libelle affiche et page d'inscription
+const TYPES = [
+  { code: 'IRO', nom: 'IRO' },
+  { code: 'FCI-TS', nom: 'FCI-TS' },
+  { code: 'FCI-CS', nom: 'FCI-CS' },
+  { code: 'BORDER', nom: 'Spécial Border' },
+  { code: 'AUTRE', nom: 'Autre' },
+];
+function nomType(code) { return (TYPES.find(t => t.code === code) || {}).nom || code; }
+function prefixeTypes(c) {
+  const t = (c.types || []).filter(x => x !== 'AUTRE').map(nomType);
+  return t.length ? t.join(' / ') + ' - ' : '';
+}
 function titreConcours(c) {
+  return prefixeTypes(c) + titreSeul(c);
+}
+function titreSeul(c) {
   if (c.titre) return c.titre;
+  if ((c.types || []).some(x => x !== 'AUTRE')) return c.commune;
   const fams = [...new Set((c.niveaux || []).map(id => famille(niveau(id)?.famille_id)?.nom).filter(Boolean))];
   return (fams.length ? 'Concours ' + fams.join(' / ') : 'Concours') + ' - ' + c.commune;
 }
@@ -337,7 +354,7 @@ async function chargerReferences() {
   for (const r of [f, n, c, j]) if (r.error) throw r.error;
   etat.familles = f.data; etat.niveaux = n.data; etat.championnats = c.data; etat.juges = j.data;
 }
-const COLONNES_CONCOURS = 'id, organisateur_id, titre, date_debut, date_fin, commune, departement, region, adresse, '
+const COLONNES_CONCOURS = 'id, organisateur_id, types, titre, date_debut, date_fin, commune, departement, region, adresse, '
   + 'niveaux, juges, juge_autre, championnats, inscription_ouverture, inscription_cloture, inscription_lien, contact, '
   + 'places, statut, remarques, created_at, updated_at, demande_envoyee_le, decision_le, decision_raison';
 async function chargerConcours() {
@@ -409,7 +426,7 @@ function bandeauAccueil() {
     <div>
       <div class="surtitre">Société Canine Midi Côte d'Azur</div>
       <h2>Agenda des concours Troupeau</h2>
-      <p>Tous les concours de chiens de troupeau au même endroit : inter-races, spécial Border, FSDS, FCI et tests. Les concours affichés ont été validés par la Société Canine Midi Côte d'Azur.</p>
+      <p>Tous les concours de chiens de troupeau au même endroit : inter-races, spécial Border, FCI et tests. Les concours affichés ont été validés par la Société Canine Midi Côte d'Azur.</p>
       <div class="actions">
         <button class="clair" onclick="document.getElementById('calendrier-complet').scrollIntoView({behavior:'smooth'})">Voir le calendrier</button>
         ${bouton2}
@@ -573,19 +590,30 @@ function concoursFiltresSansDate(c) {
 }
 // Lien d'inscription, choisi selon les epreuves du concours :
 // Inter-races SCC et FCI -> calendrier du site CUN Troupeau ; Special Border -> site de l'AFBC.
-// Les autres types (Continental, FSDS, Tests) n'ont pas de lien.
+// Les autres types (Continental, Tests) n'ont pas de lien.
 const CUN_IR = 'https://cuntroupeau.fr/MesPHP/affiche_calendrier_IR2025.php?annee=';
 const CUN_FCI_TS = 'https://cuntroupeau.fr/MesPHP/affiche_calendrier_FC.php';
 const CUN_FCI_CS = 'https://cuntroupeau.fr/MesPHP/affiche_calendrier_FCI_Collecting.php';
 const AFBC = 'https://www.assoafbc.fr/concours/prochains';
+function liensInscription(c) {
+  const an = String(c.date_debut || '').slice(0, 4);
+  const parType = { 'IRO': CUN_IR + an, 'FCI-TS': CUN_FCI_TS, 'FCI-CS': CUN_FCI_CS, 'BORDER': AFBC };
+  const libelle = { 'IRO': 'IRO (CUN Troupeau)', 'FCI-TS': 'FCI-TS (CUN Troupeau)', 'FCI-CS': 'FCI-CS (CUN Troupeau)', 'BORDER': 'Spécial Border (AFBC)' };
+  const types = (c.types || []).filter(t => parType[t]);
+  if (types.length) return types.map(t => ({ url: parType[t], texte: types.length > 1 ? "S'inscrire - " + libelle[t] : "S'inscrire / plus d'infos" }));
+  const url = lienCun(c);   // anciens concours sans type : deduit des epreuves
+  return url ? [{ url, texte: "S'inscrire / plus d'infos" }] : [];
+}
 function lienCun(c) {
   const nivs = (c.niveaux || []).map(niveau).filter(Boolean);
-  const fam = n => (famille(n.famille_id) || {}).nom || '';
-  if (nivs.some(n => fam(n).startsWith('Inter-races'))) return CUN_IR + String(c.date_debut || '').slice(0, 4);
-  const fci = nivs.filter(n => fam(n) === 'FCI');
+  // noms compares sans accents ni majuscules, pour resister a un renommage des familles
+  const simple = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const fam = n => simple((famille(n.famille_id) || {}).nom);
+  if (nivs.some(n => /inter.?race/.test(fam(n)))) return CUN_IR + String(c.date_debut || '').slice(0, 4);
+  const fci = nivs.filter(n => /\bfci\b/.test(fam(n)));
   if (fci.some(n => !/\bCS\b/.test(n.nom))) return CUN_FCI_TS;   // TS et NHAT
   if (fci.length) return CUN_FCI_CS;
-  if (nivs.some(n => fam(n).startsWith('Special Border'))) return AFBC;
+  if (nivs.some(n => /border|afbc/.test(fam(n)))) return AFBC;
   return null;
 }
 // Transforme un texte saisi en adresse web utilisable, ou null si ce n'en est pas une
@@ -610,8 +638,8 @@ function detailHtml(c) {
     ['Contact', c.contact],
     ['Remarques', c.remarques],
   ].filter(([, v]) => v !== null && v !== undefined && v !== '');
-  const url = lienCun(c);
-  const lien = url ? `<p><a class="bouton" href="${esc(url)}" target="_blank" rel="noopener">S'inscrire / plus d'infos</a></p>` : '';
+  const liens = liensInscription(c);
+  const lien = liens.length ? `<p class="liens-inscription">${liens.map(l => `<a class="bouton" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.texte)}</a>`).join(' ')}</p>` : '';
   const orga = [o.nom_club, o.responsable, o.telephone, o.email].filter(Boolean).map(esc).join(' - ');
   return `<button class="fermer secondaire petit" onclick="app.fermer()">Fermer</button>
     <h2 style="padding-right:70px">${esc(titreConcours(c))}</h2>
@@ -815,7 +843,9 @@ function vueFormConcours(id) {
   <div class="carte">
     <h3 style="margin-top:0">Quand et où</h3>
     <div class="grille">
-      ${ch('k-titre', 'Titre (facultatif, sinon généré automatiquement)', c.titre, 'text', true)}
+      <div class="champ large"><label>Type de concours * <span class="sous">(un concours par type de préférence ; plusieurs si mélangés)</span></label>
+        <div class="cases">${TYPES.map(t => `<label><input type="checkbox" name="k-type" value="${t.code}" ${(c.types || []).includes(t.code) ? 'checked' : ''}> ${esc(t.nom)}</label>`).join('')}</div></div>
+      ${ch('k-titre', 'Titre (facultatif, sinon la commune) - le type est ajouté devant automatiquement', c.titre, 'text', true)}
       ${ch('k-debut', 'Date de début *', c.date_debut, 'date', false, `oninput="app.datesLiees('k-debut', 'k-fin'); app.verifierConflits('${esc(id)}')"`)}
       ${ch('k-fin', 'Date de fin (si plusieurs jours)', c.date_fin, 'date', false, `min="${esc(c.date_debut || '')}" onfocus="app.ouvrirApres('k-debut', 'k-fin')" onclick="app.ouvrirApres('k-debut', 'k-fin')" oninput="app.verifierConflits('${esc(id)}')"`)}
       ${ch('k-commune', 'Commune *', c.commune)}
@@ -1037,6 +1067,7 @@ window.app = {
 
   enregistrerConcours: (id) => action(async () => {
     const d = {
+      types: [...document.querySelectorAll('input[name="k-type"]:checked')].map(i => i.value),
       titre: ouNull(valeur('k-titre')), date_debut: valeur('k-debut'), date_fin: ouNull(valeur('k-fin')),
       commune: valeur('k-commune'), departement: ouNull(valeur('k-dep')), region: ouNull(valeur('k-region')),
       adresse: ouNull(valeur('k-adresse')), niveaux: cochees('k-niv'), juges: cochees('k-juge'),
@@ -1046,6 +1077,7 @@ window.app = {
       contact: ouNull(valeur('k-contact')),
       statut: valeur('k-statut'), remarques: ouNull(valeur('k-rem')),
     };
+    if (!d.types.length) throw new Error('Coche au moins un type de concours.');
     if (!d.date_debut || !d.commune) throw new Error('La date de début et la commune sont obligatoires.');
     if (d.date_fin && d.date_fin < d.date_debut) throw new Error('La date de fin est avant la date de début.');
     if (d.inscription_ouverture && d.inscription_cloture && d.inscription_cloture < d.inscription_ouverture)
